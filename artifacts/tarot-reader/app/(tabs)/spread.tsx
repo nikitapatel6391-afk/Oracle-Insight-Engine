@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useRef } from "react";
 import {
   FlatList,
   Modal,
@@ -21,6 +21,19 @@ interface PositionSlot {
   position: string;
   card: TarotCard | null;
   isReversed: boolean;
+}
+
+interface CardReading {
+  position: string;
+  card: TarotCard;
+  isReversed: boolean;
+  narrative: string;
+}
+
+interface FullReading {
+  opening: string;
+  cards: CardReading[];
+  synthesis: string;
 }
 
 const SPREADS = [
@@ -51,6 +64,130 @@ const SPREADS = [
   },
 ];
 
+const POSITION_INTROS: Record<string, string> = {
+  "Card of Focus": "The central energy calling for your attention right now is",
+  "Past": "Looking at what has shaped the path that led here — in the position of the Past,",
+  "Present": "In the heart of the Present moment,",
+  "Future": "Turning to what is moving toward you — in the position of the Future,",
+  "Situation": "The energy surrounding the current situation is held by",
+  "Recommended Action": "The action the cards are calling forward is illuminated by",
+  "Likely Outcome": "If this path is followed, the likely outcome is shaped by",
+  "Current Shadow": "The shadow energy most active and calling for awareness right now is",
+  "Active Archetype": "The inner figure most alive and available to draw upon is",
+  "Transformation Needed": "The transformation this moment is calling for is named by",
+  "Challenge": "The central challenge or what crosses this situation is",
+  "Root Cause": "Beneath the surface, at the root of what is unfolding,",
+  "Outcome": "Moving toward what is possible — the Outcome position holds",
+};
+
+function getPositionIntro(position: string): string {
+  return POSITION_INTROS[position] ?? `In the position of ${position},`;
+}
+
+function getCategoryContext(card: TarotCard, position: string): string {
+  if (card.category === "shadow") {
+    return "This is a Shadow card — it speaks to what has been hidden, suppressed, or not yet brought into conscious awareness.";
+  }
+  if (card.category === "archetype") {
+    return "This is an Archetype card — it points to a universal inner pattern or figure that is particularly alive and active right now.";
+  }
+  if (card.category === "transformation") {
+    return "This is a Transformation card — it names the quality or stage of the change process currently underway.";
+  }
+  return "";
+}
+
+function buildCardNarrative(slot: PositionSlot): string {
+  const { card, position, isReversed } = slot;
+  if (!card) return "";
+
+  const intro = getPositionIntro(position);
+  const orientation = isReversed ? "reversed" : "upright";
+  const meaning = isReversed ? card.reversed : card.upright;
+  const catContext = getCategoryContext(card, position);
+
+  const lines = [
+    `${intro} we have ${card.name}${isReversed ? ", appearing reversed" : ""}.`,
+    "",
+    catContext,
+    "",
+    meaning,
+    "",
+    card.advice,
+  ];
+
+  return lines.filter((l) => l !== undefined).join("\n");
+}
+
+function buildSynthesis(slots: PositionSlot[], spreadName: string): string {
+  const filled = slots.filter((s) => s.card !== null);
+  const cardNames = filled.map((s) =>
+    s.isReversed ? `${s.card!.name} (reversed)` : s.card!.name
+  );
+
+  const shadowCount = filled.filter((s) => s.card?.category === "shadow").length;
+  const archetypeCount = filled.filter((s) => s.card?.category === "archetype").length;
+  const transformCount = filled.filter((s) => s.card?.category === "transformation").length;
+  const reversedCount = filled.filter((s) => s.isReversed).length;
+
+  const parts: string[] = [];
+
+  parts.push(
+    `Taken together, the cards in this ${spreadName} reading — ${cardNames.join(", ")} — paint a picture of what is most alive and significant right now.`
+  );
+
+  if (shadowCount > 0 && archetypeCount > 0) {
+    parts.push(
+      `The presence of both Shadow and Archetype cards signals a moment of genuine inner work: something that has been hidden is ready to be met by a greater capacity within.`
+    );
+  } else if (shadowCount > 1) {
+    parts.push(
+      `The prominence of Shadow energy in this reading suggests that the most powerful work available right now is in bringing what has been hidden into the light of awareness.`
+    );
+  } else if (archetypeCount > 1) {
+    parts.push(
+      `Multiple Archetype cards signal a rich field of inner resources available to be consciously drawn upon in this period.`
+    );
+  }
+
+  if (transformCount > 0) {
+    parts.push(
+      `The Transformation card${transformCount > 1 ? "s" : ""} in this reading name the quality of change that is underway — not just what needs to happen, but how it is already moving.`
+    );
+  }
+
+  if (reversedCount > 0) {
+    parts.push(
+      `The reversed ${reversedCount === 1 ? "card" : "cards"} in this reading ${reversedCount === 1 ? "points" : "point"} to energy that is turned inward, blocked, or expressing in its more shadowed form — an invitation to look more closely at what is not yet flowing freely.`
+    );
+  }
+
+  parts.push(
+    `The invitation of this reading as a whole is to sit with what has been revealed — not to rush toward answers, but to let the wisdom of the cards open the right questions.`
+  );
+
+  return parts.join("\n\n");
+}
+
+function generateReading(slots: PositionSlot[], spreadName: string): FullReading {
+  const filled = slots.filter((s) => s.card !== null) as Required<PositionSlot>[];
+
+  const opening =
+    `This reading holds ${filled.length} card${filled.length !== 1 ? "s" : ""} for the ${spreadName} spread. ` +
+    `Take a breath. Let what is about to emerge be received openly, without judgment.`;
+
+  const cards: CardReading[] = filled.map((slot) => ({
+    position: slot.position,
+    card: slot.card,
+    isReversed: slot.isReversed,
+    narrative: buildCardNarrative(slot),
+  }));
+
+  const synthesis = buildSynthesis(slots, spreadName);
+
+  return { opening, cards, synthesis };
+}
+
 type FilterMode = "all" | CardCategory;
 
 const FILTER_OPTIONS: { label: string; value: FilterMode; color?: string }[] = [
@@ -70,7 +207,7 @@ export default function SpreadScreen() {
   const [slots, setSlots] = useState<PositionSlot[]>(makeSlots(SPREADS[0].positions));
   const [showSpreadPicker, setShowSpreadPicker] = useState(false);
 
-  // Card picker state
+  // Card picker
   const [pickingSlotIndex, setPickingSlotIndex] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [cardFilter, setCardFilter] = useState<FilterMode>("all");
@@ -78,8 +215,15 @@ export default function SpreadScreen() {
   // Card detail view
   const [viewingCard, setViewingCard] = useState<TarotCard | null>(null);
 
+  // Full reading
+  const [reading, setReading] = useState<FullReading | null>(null);
+  const [viewingReadingCard, setViewingReadingCard] = useState<CardReading | null>(null);
+
   const topPadding = Platform.OS === "web" ? 67 : 0;
   const bottomPadding = Platform.OS === "web" ? 84 : 0;
+
+  const allFilled = slots.every((s) => s.card !== null);
+  const hasAnyCard = slots.some((s) => s.card !== null);
 
   const filteredCards = useMemo(() => {
     let cards = allCards;
@@ -105,11 +249,7 @@ export default function SpreadScreen() {
     (card: TarotCard) => {
       if (pickingSlotIndex === null) return;
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      setSlots((prev) =>
-        prev.map((s, i) =>
-          i === pickingSlotIndex ? { ...s, card } : s
-        )
-      );
+      setSlots((prev) => prev.map((s, i) => (i === pickingSlotIndex ? { ...s, card } : s)));
       setPickingSlotIndex(null);
     },
     [pickingSlotIndex]
@@ -117,24 +257,25 @@ export default function SpreadScreen() {
 
   const removeCard = useCallback((index: number) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setSlots((prev) =>
-      prev.map((s, i) => (i === index ? { ...s, card: null, isReversed: false } : s))
-    );
+    setSlots((prev) => prev.map((s, i) => (i === index ? { ...s, card: null, isReversed: false } : s)));
   }, []);
 
   const toggleReversed = useCallback((index: number) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setSlots((prev) =>
-      prev.map((s, i) => (i === index ? { ...s, isReversed: !s.isReversed } : s))
-    );
+    setSlots((prev) => prev.map((s, i) => (i === index ? { ...s, isReversed: !s.isReversed } : s)));
   }, []);
 
   const clearAll = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setSlots(makeSlots(selectedSpread.positions));
+    setReading(null);
   }, [selectedSpread]);
 
-  const hasAnyCard = slots.some((s) => s.card !== null);
+  const handleGenerateReading = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    const r = generateReading(slots, selectedSpread.name);
+    setReading(r);
+  }, [slots, selectedSpread]);
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
@@ -159,10 +300,7 @@ export default function SpreadScreen() {
         contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding + 20 }]}
       >
         {/* Spread selector */}
-        <TouchableOpacity
-          style={styles.spreadSelector}
-          onPress={() => setShowSpreadPicker(true)}
-        >
+        <TouchableOpacity style={styles.spreadSelector} onPress={() => setShowSpreadPicker(true)}>
           <View style={styles.spreadSelectorLeft}>
             <Text style={styles.spreadSelectorLabel}>Spread</Text>
             <Text style={styles.spreadSelectorName}>{selectedSpread.name}</Text>
@@ -212,53 +350,29 @@ export default function SpreadScreen() {
                       <Feather name="chevron-right" size={15} color={Colors.mutedText} />
                     </TouchableOpacity>
 
-                    {/* Actions row */}
                     <View style={styles.slotActions}>
-                      <TouchableOpacity
-                        style={[
-                          styles.slotActionBtn,
-                          slot.isReversed && styles.slotActionBtnActive,
-                        ]}
-                        onPress={() => toggleReversed(index)}
-                      >
+                      <TouchableOpacity style={styles.slotActionBtn} onPress={() => toggleReversed(index)}>
                         <Feather
                           name={slot.isReversed ? "arrow-down" : "arrow-up"}
                           size={13}
                           color={slot.isReversed ? Colors.accentPink : Colors.mutedText}
                         />
-                        <Text
-                          style={[
-                            styles.slotActionText,
-                            slot.isReversed && { color: Colors.accentPink },
-                          ]}
-                        >
+                        <Text style={[styles.slotActionText, slot.isReversed && { color: Colors.accentPink }]}>
                           {slot.isReversed ? "Reversed" : "Upright"}
                         </Text>
                       </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.slotActionBtn}
-                        onPress={() => openCardPicker(index)}
-                      >
+                      <TouchableOpacity style={styles.slotActionBtn} onPress={() => openCardPicker(index)}>
                         <Feather name="refresh-cw" size={13} color={Colors.mutedText} />
                         <Text style={styles.slotActionText}>Change</Text>
                       </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.slotActionBtn}
-                        onPress={() => removeCard(index)}
-                      >
+                      <TouchableOpacity style={styles.slotActionBtn} onPress={() => removeCard(index)}>
                         <Feather name="x" size={13} color={Colors.mutedText} />
                         <Text style={styles.slotActionText}>Remove</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
                 ) : (
-                  <TouchableOpacity
-                    style={styles.emptySlot}
-                    onPress={() => openCardPicker(index)}
-                    activeOpacity={0.7}
-                  >
+                  <TouchableOpacity style={styles.emptySlot} onPress={() => openCardPicker(index)} activeOpacity={0.7}>
                     <Feather name="plus-circle" size={20} color={Colors.gold + "90"} />
                     <Text style={styles.emptySlotText}>Choose a card</Text>
                   </TouchableOpacity>
@@ -267,9 +381,26 @@ export default function SpreadScreen() {
             );
           })}
         </View>
+
+        {/* Generate reading button */}
+        {allFilled && (
+          <TouchableOpacity style={styles.generateBtn} onPress={handleGenerateReading} activeOpacity={0.85}>
+            <Feather name="book-open" size={20} color={Colors.deepIndigo} />
+            <Text style={styles.generateBtnText}>Generate Full Reading</Text>
+          </TouchableOpacity>
+        )}
+
+        {!allFilled && hasAnyCard && (
+          <View style={styles.progressHint}>
+            <Feather name="info" size={13} color={Colors.mutedText} />
+            <Text style={styles.progressHintText}>
+              {slots.filter((s) => s.card === null).length} position{slots.filter((s) => s.card === null).length !== 1 ? "s" : ""} remaining
+            </Text>
+          </View>
+        )}
       </ScrollView>
 
-      {/* Spread Picker Modal */}
+      {/* ── SPREAD PICKER MODAL ── */}
       <Modal
         visible={showSpreadPicker}
         animationType="slide"
@@ -288,13 +419,11 @@ export default function SpreadScreen() {
             keyExtractor={(item) => item.name}
             renderItem={({ item }) => (
               <TouchableOpacity
-                style={[
-                  styles.spreadOption,
-                  selectedSpread.name === item.name && styles.spreadOptionSelected,
-                ]}
+                style={[styles.spreadOption, selectedSpread.name === item.name && styles.spreadOptionSelected]}
                 onPress={() => {
                   setSelectedSpread(item);
                   setSlots(makeSlots(item.positions));
+                  setReading(null);
                   setShowSpreadPicker(false);
                 }}
               >
@@ -302,13 +431,10 @@ export default function SpreadScreen() {
                   <Text style={styles.spreadOptionName}>{item.name}</Text>
                   <Text style={styles.spreadOptionDesc}>{item.description}</Text>
                   <Text style={styles.spreadOptionPositions}>
-                    {item.positions.length} card{item.positions.length !== 1 ? "s" : ""} ·{" "}
-                    {item.positions.join(", ")}
+                    {item.positions.length} card{item.positions.length !== 1 ? "s" : ""} · {item.positions.join(", ")}
                   </Text>
                 </View>
-                {selectedSpread.name === item.name && (
-                  <Feather name="check" size={18} color={Colors.gold} />
-                )}
+                {selectedSpread.name === item.name && <Feather name="check" size={18} color={Colors.gold} />}
               </TouchableOpacity>
             )}
             contentContainerStyle={{ paddingBottom: 40 }}
@@ -316,7 +442,7 @@ export default function SpreadScreen() {
         </View>
       </Modal>
 
-      {/* Card Picker Modal */}
+      {/* ── CARD PICKER MODAL ── */}
       <Modal
         visible={pickingSlotIndex !== null}
         animationType="slide"
@@ -328,9 +454,7 @@ export default function SpreadScreen() {
             <View>
               <Text style={styles.pickerTitle}>Choose Card</Text>
               {pickingSlotIndex !== null && (
-                <Text style={styles.pickerSubtitle}>
-                  for: {slots[pickingSlotIndex]?.position}
-                </Text>
+                <Text style={styles.pickerSubtitle}>for: {slots[pickingSlotIndex]?.position}</Text>
               )}
             </View>
             <TouchableOpacity onPress={() => setPickingSlotIndex(null)}>
@@ -338,7 +462,6 @@ export default function SpreadScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Search */}
           <View style={styles.searchRow}>
             <View style={styles.searchBar}>
               <Feather name="search" size={15} color={Colors.mutedText} />
@@ -355,13 +478,7 @@ export default function SpreadScreen() {
             </View>
           </View>
 
-          {/* Category filter */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.filterScroll}
-            contentContainerStyle={styles.filterRow}
-          >
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterRow}>
             {FILTER_OPTIONS.map((opt) => (
               <TouchableOpacity
                 key={opt.value}
@@ -374,44 +491,27 @@ export default function SpreadScreen() {
                 ]}
                 onPress={() => setCardFilter(opt.value)}
               >
-                {opt.color && (
-                  <View style={[styles.filterDot, { backgroundColor: opt.color }]} />
-                )}
-                <Text
-                  style={[
-                    styles.filterText,
-                    cardFilter === opt.value && styles.filterTextActive,
-                    cardFilter === opt.value && opt.color ? { color: opt.color } : {},
-                  ]}
-                >
+                {opt.color && <View style={[styles.filterDot, { backgroundColor: opt.color }]} />}
+                <Text style={[styles.filterText, cardFilter === opt.value && styles.filterTextActive, cardFilter === opt.value && opt.color ? { color: opt.color } : {}]}>
                   {opt.label}
                 </Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
 
-          {/* Card list */}
           <FlatList
             data={filteredCards}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => {
               const catInfo = categoryInfo[item.category];
               return (
-                <TouchableOpacity
-                  style={styles.cardPickerItem}
-                  onPress={() => selectCard(item)}
-                  activeOpacity={0.7}
-                >
+                <TouchableOpacity style={styles.cardPickerItem} onPress={() => selectCard(item)} activeOpacity={0.7}>
                   <View style={[styles.cardPickerBadge, { backgroundColor: catInfo.color + "25" }]}>
-                    <Text style={[styles.cardPickerNum, { color: catInfo.color }]}>
-                      {item.number}
-                    </Text>
+                    <Text style={[styles.cardPickerNum, { color: catInfo.color }]}>{item.number}</Text>
                   </View>
                   <View style={styles.cardPickerInfo}>
                     <Text style={styles.cardPickerName}>{item.name}</Text>
-                    <Text style={styles.cardPickerKeywords} numberOfLines={1}>
-                      {item.keywords.slice(0, 3).join(" · ")}
-                    </Text>
+                    <Text style={styles.cardPickerKeywords} numberOfLines={1}>{item.keywords.slice(0, 3).join(" · ")}</Text>
                   </View>
                   <View style={[styles.cardPickerDot, { backgroundColor: catInfo.color }]} />
                 </TouchableOpacity>
@@ -428,15 +528,113 @@ export default function SpreadScreen() {
         </View>
       </Modal>
 
-      {/* Card Detail Modal */}
+      {/* ── CARD DETAIL MODAL ── */}
       <Modal
         visible={!!viewingCard}
         animationType="slide"
         presentationStyle="pageSheet"
         onRequestClose={() => setViewingCard(null)}
       >
-        {viewingCard && (
-          <CardDetail card={viewingCard} onClose={() => setViewingCard(null)} />
+        {viewingCard && <CardDetail card={viewingCard} onClose={() => setViewingCard(null)} />}
+      </Modal>
+
+      {/* ── FULL READING MODAL ── */}
+      <Modal
+        visible={!!reading}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setReading(null)}
+      >
+        {reading && (
+          <View style={styles.readingModal}>
+            {/* Reading header */}
+            <View style={styles.readingHeader}>
+              <View>
+                <Text style={styles.readingTitle}>The Reading</Text>
+                <Text style={styles.readingSpreadName}>{selectedSpread.name}</Text>
+              </View>
+              <TouchableOpacity onPress={() => setReading(null)}>
+                <Feather name="x" size={20} color={Colors.mutedText} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.readingScroll}
+            >
+              {/* Opening */}
+              <View style={styles.readingOpening}>
+                <View style={styles.readingOrnament}>
+                  <Text style={styles.readingOrnamentText}>☽ ◈ ☾</Text>
+                </View>
+                <Text style={styles.readingOpeningText}>{reading.opening}</Text>
+              </View>
+
+              {/* Card readings */}
+              {reading.cards.map((cr, index) => {
+                const catInfo = categoryInfo[cr.card.category];
+                return (
+                  <View key={index} style={[styles.cardReadingBlock, { borderLeftColor: catInfo.color }]}>
+                    {/* Card header */}
+                    <View style={styles.cardReadingHeader}>
+                      <View style={styles.cardReadingHeaderLeft}>
+                        <Text style={styles.cardReadingPosition}>{cr.position}</Text>
+                        <View style={styles.cardReadingNameRow}>
+                          <Text style={styles.cardReadingName}>{cr.card.name}</Text>
+                          {cr.isReversed && (
+                            <View style={styles.readingReversedBadge}>
+                              <Feather name="arrow-down" size={10} color={Colors.accentPink} />
+                              <Text style={styles.readingReversedText}>Reversed</Text>
+                            </View>
+                          )}
+                        </View>
+                        <View style={[styles.cardReadingCatPill, { backgroundColor: catInfo.color + "20" }]}>
+                          <Text style={[styles.cardReadingCatText, { color: catInfo.color }]}>
+                            {cr.card.category}
+                          </Text>
+                        </View>
+                      </View>
+                      <TouchableOpacity
+                        style={styles.cardReadingDetailBtn}
+                        onPress={() => setViewingReadingCard(cr)}
+                      >
+                        <Feather name="eye" size={14} color={Colors.mutedText} />
+                        <Text style={styles.cardReadingDetailBtnText}>Full card</Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    {/* Narrative */}
+                    <Text style={styles.cardReadingNarrative}>{cr.narrative}</Text>
+                  </View>
+                );
+              })}
+
+              {/* Synthesis */}
+              <View style={styles.synthesisBlock}>
+                <View style={styles.synthesisHeader}>
+                  <Feather name="layers" size={16} color={Colors.gold} />
+                  <Text style={styles.synthesisTitle}>The Reading as a Whole</Text>
+                </View>
+                <Text style={styles.synthesisText}>{reading.synthesis}</Text>
+              </View>
+
+              <View style={styles.readingFooter}>
+                <Text style={styles.readingFooterOrnament}>☽ ◈ ☾</Text>
+              </View>
+            </ScrollView>
+          </View>
+        )}
+      </Modal>
+
+      {/* ── READING CARD DETAIL MODAL (nested) ── */}
+      <Modal
+        visible={!!viewingReadingCard}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setViewingReadingCard(null)}
+      >
+        {viewingReadingCard && (
+          <CardDetail card={viewingReadingCard.card} onClose={() => setViewingReadingCard(null)} />
         )}
       </Modal>
     </View>
@@ -451,11 +649,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.separator,
   },
-  topBarRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-  },
+  topBarRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   title: {
     fontSize: 28,
     fontWeight: "700",
@@ -509,7 +703,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     paddingLeft: 2,
   },
-
   emptySlot: {
     flexDirection: "row",
     alignItems: "center",
@@ -522,26 +715,15 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   emptySlotText: { fontSize: 15, color: Colors.mutedText, fontWeight: "500" },
-
   filledSlot: {
     backgroundColor: Colors.cardBg,
     borderRadius: 14,
     borderWidth: 1.5,
     overflow: "hidden",
   },
-  filledSlotMain: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-  },
+  filledSlotMain: { flexDirection: "row", alignItems: "center", padding: 14 },
   filledSlotLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
-  slotNumBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  slotNumBadge: { width: 36, height: 36, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   slotNum: { fontSize: 13, fontWeight: "700", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif" },
   filledSlotInfo: { flex: 1 },
   filledCardName: { fontSize: 15, fontWeight: "600", color: Colors.white },
@@ -558,12 +740,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accentPink + "20",
   },
   reversedText: { fontSize: 11, fontWeight: "600", color: Colors.accentPink },
-
-  slotActions: {
-    flexDirection: "row",
-    borderTopWidth: 1,
-    borderTopColor: Colors.separator,
-  },
+  slotActions: { flexDirection: "row", borderTopWidth: 1, borderTopColor: Colors.separator },
   slotActionBtn: {
     flex: 1,
     flexDirection: "row",
@@ -572,10 +749,35 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingVertical: 10,
   },
-  slotActionBtnActive: {},
   slotActionText: { fontSize: 12, color: Colors.mutedText, fontWeight: "500" },
 
-  // Modals
+  generateBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    backgroundColor: Colors.gold,
+    borderRadius: 16,
+    paddingVertical: 18,
+    marginTop: 8,
+    shadowColor: Colors.gold,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  generateBtnText: { fontSize: 17, fontWeight: "700", color: Colors.deepIndigo },
+
+  progressHint: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  progressHintText: { fontSize: 13, color: Colors.mutedText },
+
+  // Modals shared
   pickerModal: { flex: 1, backgroundColor: Colors.deepIndigo },
   cardPickerModal: { flex: 1, backgroundColor: Colors.deepIndigo },
   pickerHeader: {
@@ -593,7 +795,6 @@ const styles = StyleSheet.create({
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
   pickerSubtitle: { fontSize: 13, color: Colors.gold, marginTop: 3 },
-
   searchRow: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   searchBar: {
     flexDirection: "row",
@@ -607,14 +808,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.cardBorder,
   },
   searchInput: { flex: 1, fontSize: 15, color: Colors.offWhite, padding: 0 },
-
   filterScroll: { maxHeight: 44 },
-  filterRow: {
-    flexDirection: "row",
-    paddingHorizontal: 16,
-    gap: 8,
-    paddingBottom: 10,
-  },
+  filterRow: { flexDirection: "row", paddingHorizontal: 16, gap: 8, paddingBottom: 10 },
   filterChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -630,7 +825,6 @@ const styles = StyleSheet.create({
   filterDot: { width: 6, height: 6, borderRadius: 3 },
   filterText: { fontSize: 13, fontWeight: "500", color: Colors.mutedText },
   filterTextActive: { color: Colors.white, fontWeight: "600" },
-
   cardPickerItem: {
     flexDirection: "row",
     alignItems: "center",
@@ -640,26 +834,14 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.separator,
     gap: 12,
   },
-  cardPickerBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardPickerNum: {
-    fontSize: 14,
-    fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
-  },
+  cardPickerBadge: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  cardPickerNum: { fontSize: 14, fontWeight: "700", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif" },
   cardPickerInfo: { flex: 1 },
   cardPickerName: { fontSize: 15, fontWeight: "600", color: Colors.offWhite },
   cardPickerKeywords: { fontSize: 12, color: Colors.mutedText, marginTop: 2 },
   cardPickerDot: { width: 6, height: 6, borderRadius: 3 },
-
   noResults: { alignItems: "center", paddingTop: 40 },
   noResultsText: { fontSize: 15, color: Colors.mutedText },
-
   spreadOption: {
     flexDirection: "row",
     alignItems: "center",
@@ -671,12 +853,128 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.cardBorder,
   },
-  spreadOptionSelected: {
-    borderColor: Colors.gold + "80",
-    backgroundColor: Colors.gold + "10",
-  },
+  spreadOptionSelected: { borderColor: Colors.gold + "80", backgroundColor: Colors.gold + "10" },
   spreadOptionLeft: { flex: 1, gap: 2 },
   spreadOptionName: { fontSize: 16, fontWeight: "600", color: Colors.white },
   spreadOptionDesc: { fontSize: 13, color: Colors.mutedText, marginTop: 2 },
   spreadOptionPositions: { fontSize: 11, color: Colors.mutedText, marginTop: 4 },
+
+  // ── Full Reading Modal ──
+  readingModal: { flex: 1, backgroundColor: Colors.deepIndigo },
+  readingHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.separator,
+  },
+  readingTitle: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: Colors.white,
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  readingSpreadName: { fontSize: 13, color: Colors.gold, marginTop: 3 },
+  readingScroll: { padding: 20, gap: 24 },
+
+  readingOpening: { alignItems: "center", gap: 14 },
+  readingOrnament: { marginBottom: 4 },
+  readingOrnamentText: {
+    fontSize: 18,
+    color: Colors.gold,
+    letterSpacing: 4,
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  readingOpeningText: {
+    fontSize: 15,
+    color: Colors.mutedText,
+    textAlign: "center",
+    lineHeight: 24,
+    fontStyle: "italic",
+  },
+
+  cardReadingBlock: {
+    backgroundColor: Colors.cardBg,
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+    borderLeftWidth: 4,
+    gap: 14,
+  },
+  cardReadingHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  cardReadingHeaderLeft: { flex: 1, gap: 6 },
+  cardReadingPosition: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: Colors.gold,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  cardReadingNameRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  cardReadingName: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: Colors.white,
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  readingReversedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Colors.accentPink + "20",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  readingReversedText: { fontSize: 11, fontWeight: "600", color: Colors.accentPink },
+  cardReadingCatPill: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+  cardReadingCatText: { fontSize: 11, fontWeight: "600", textTransform: "capitalize" },
+  cardReadingDetailBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: Colors.separator,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 10,
+    marginTop: 2,
+  },
+  cardReadingDetailBtnText: { fontSize: 12, color: Colors.mutedText, fontWeight: "500" },
+  cardReadingNarrative: {
+    fontSize: 15,
+    color: Colors.offWhite,
+    lineHeight: 26,
+  },
+
+  synthesisBlock: {
+    backgroundColor: Colors.gold + "12",
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: Colors.gold + "30",
+    gap: 12,
+  },
+  synthesisHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  synthesisTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: Colors.gold,
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  synthesisText: { fontSize: 15, color: Colors.offWhite, lineHeight: 26 },
+
+  readingFooter: { alignItems: "center", paddingVertical: 10 },
+  readingFooterOrnament: {
+    fontSize: 16,
+    color: Colors.gold + "60",
+    letterSpacing: 4,
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
 });
