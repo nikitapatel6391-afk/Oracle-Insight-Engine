@@ -989,47 +989,47 @@ export const archetypeCards: TarotCard[] = [
 export const transformationCards: TarotCard[] = [
   {
     id: "transformation-1",
-    name: "The Call",
+    name: "Awareness",
     number: 1,
     category: "transformation",
-    keywords: ["invitation", "threshold", "readiness", "new chapter"],
-    upright: "Something is summoning you forward. A call to step into a new chapter of growth is arriving — through a person, a crisis, a longing, or a quiet inner knowing.",
-    reversed: "Ignoring or deflecting the call. Choosing familiar comfort over the discomfort of genuine transformation.",
-    description: "Every transformation begins with a call. It may be gentle or brutal. It may arrive as a dream, a breakdown, a meeting, or a sudden knowing. The question is only whether you will answer.",
-    advice: "What is calling you right now that you've been hesitant to answer? The call doesn't repeat forever. What would saying 'yes' make possible?"
+    keywords: ["seeing clearly", "waking to what is", "witnessing", "conscious attention"],
+    upright: "The beginning of all transformation is awareness — the capacity to witness what is actually happening inside and around you, without flinching or turning away. Something is becoming visible that needs to be seen.",
+    reversed: "Selective awareness — seeing what is convenient while avoiding what is uncomfortable. Or overwhelming awareness without the capacity to process it.",
+    description: "Awareness is the first light of transformation. It does not fix anything by itself — but without it, nothing can change. To become aware of a pattern is already to begin loosening its grip.",
+    advice: "What are you now noticing that you previously couldn't or wouldn't see? What does this awareness make possible? Let the seeing be enough for now — action will come when it's ready."
   },
   {
     id: "transformation-2",
-    name: "The Descent",
+    name: "Acceptance",
     number: 2,
     category: "transformation",
-    keywords: ["going under", "depths", "underworld journey", "necessary darkness"],
-    upright: "A necessary descent into the depths is being called for. Like Inanna descending to the underworld, you must go under to retrieve what was lost or reclaim what was buried.",
-    reversed: "Refusing the descent or becoming permanently lost in the underworld without finding the way back up.",
-    description: "The Descent is the soul's journey into darkness — not as punishment but as initiation. Every major transformation requires a going-under before a coming-through. What you find in the depths will change you.",
-    advice: "Are you being called to go deeper? What are you avoiding by staying on the surface? The descent is not the end — it is the path to what was lost."
+    keywords: ["allowing what is", "releasing resistance", "surrendering to reality", "peace with the present"],
+    upright: "Acceptance of what is — not resignation, but a profound peace with reality as it is. The resistance to what cannot be changed is releasing. This is the ground from which true transformation grows.",
+    reversed: "Confusing acceptance with passivity or giving up. Or bypassing the necessary grief and anger to reach a false peace.",
+    description: "Acceptance is radical. It does not mean agreeing with what happened or endorsing what is. It means ceasing to fight with reality — and in that ceasing, finding the energy that was previously locked in resistance.",
+    advice: "What are you still resisting that you cannot actually change? What would it feel like to say 'this is what is' without immediately trying to fix or escape it? Acceptance is the ground — not the ceiling."
   },
   {
     id: "transformation-3",
-    name: "Death and Rebirth",
+    name: "Responsibility",
     number: 3,
     category: "transformation",
-    keywords: ["endings", "regeneration", "completing cycles", "necessary dying"],
-    upright: "A profound ending is opening the door to new life. What is dying is making space for what is being born. Nothing real is lost — it is transformed.",
-    reversed: "Clinging to what is already dying. Refusing necessary endings out of fear of what comes after the threshold.",
-    description: "Death and Rebirth is the most fundamental transformation cycle in nature and in the human soul. The caterpillar doesn't become a butterfly — it dissolves completely into possibility first.",
-    advice: "What is ending in your life right now? Can you grieve it fully while trusting what is coming? Death in any form is never the end of the story."
+    keywords: ["owning your part", "response-ability", "agency", "ending blame"],
+    upright: "Responsibility is being called for — not guilt, not self-punishment, but the mature claim of authorship over your own life. Something is asking you to stop waiting for external change and recognise your own power to respond.",
+    reversed: "Responsibility collapsing into shame or self-blame. Or the opposite — continuing to locate the source of suffering entirely outside the self.",
+    description: "Response-ability: the ability to respond. This card is about reclaiming the power that is given away in blame — whether of others or of oneself. It is about standing in your own agency with clear eyes.",
+    advice: "In this situation, what is genuinely yours to own? Not everything — but something. What would change if you moved from 'this happened to me' to 'what can I do with this'?"
   },
   {
     id: "transformation-4",
-    name: "The Return",
+    name: "Forgiveness",
     number: 4,
     category: "transformation",
-    keywords: ["coming back", "wisdom earned", "bringing back gifts", "homecoming"],
-    upright: "You are returning from a period of depth, difficulty, or transformation — and bringing what you found back into ordinary life. This is the hardest part of the hero's journey.",
-    reversed: "Ascending too quickly without integrating the wisdom of the descent. Or refusing to return — staying in the underworld when it's time to rise.",
-    description: "After every descent, the soul must return — not to who it was, but as who it has become. Bringing the treasure of transformation back into everyday life is the true final task.",
-    advice: "What wisdom are you bringing back from your recent period of difficulty or depth? How will you live differently because of what you've been through?"
+    keywords: ["releasing the past", "ending the story", "freedom through letting go", "self-forgiveness"],
+    upright: "Forgiveness — of self, of another, of life — is the transformation being called for. Not condoning what happened, not reconciling with the one who caused harm, but releasing yourself from the prison of the past.",
+    reversed: "Premature forgiveness that bypasses genuine grieving and anger. Or mistaking forgiveness for reconciliation — they are not the same.",
+    description: "Forgiveness is not a feeling that arrives when you're ready. It is a choice, made again and again, to stop letting the past determine the present. It is medicine for the one who forgives, not the one forgiven.",
+    advice: "Who or what are you ready to release through forgiveness — including yourself? What would you be free to do or feel if you were no longer carrying this? You don't have to feel forgiving to choose it."
   },
   {
     id: "transformation-5",

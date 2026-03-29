@@ -94,11 +94,11 @@ const GUIDE_SECTIONS: Section[] = [
       },
       {
         heading: "The Transformation Journey",
-        body: "The 12 transformation cards follow a loose arc:\n\n1. The Call — the invitation arrives\n2. The Descent — going into depth\n3. Death & Rebirth — the old self dies\n4. The Return — coming back changed\n5. Courage — facing what's required\n6. Boundaries — reclaiming the self\n7. Compassion — meeting suffering with tenderness\n8. Trust — releasing control\n9. Integration — welcoming all parts\n10. Authenticity — dropping the performance\n11. Liberation — breaking the chains\n12. Awakening — the permanent shift"
+        body: "The 12 transformation cards follow the arc of deep inner change:\n\n1. Awareness — witnessing what is truly happening\n2. Acceptance — releasing resistance to reality\n3. Responsibility — claiming your power to respond\n4. Forgiveness — releasing yourself from the past\n5. Courage — moving forward despite fear\n6. Boundaries — reclaiming where you end and begin\n7. Compassion — meeting suffering with tenderness\n8. Trust — releasing control to something wiser\n9. Integration — welcoming all parts of the self\n10. Authenticity — dropping the performance, being real\n11. Liberation — breaking free from what kept you small\n12. Awakening — the permanent, irreversible shift"
       },
       {
         heading: "Meeting the Client Where They Are",
-        body: "Some clients are in early stages (The Call, The Descent) and need to be met with gentleness and permission to not yet know. Others are further along (Integration, Liberation, Awakening) and are ready for deeper challenges. The transformation card orients your approach to the session."
+        body: "Some clients are in early stages (Awareness, Acceptance, Responsibility) and need to be met with gentleness and permission to not yet know. Others are further along (Integration, Liberation, Awakening) and are ready for deeper challenges. The transformation card orients your approach to the session."
       }
     ]
   },
