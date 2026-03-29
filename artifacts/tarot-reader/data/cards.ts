@@ -989,135 +989,135 @@ export const archetypeCards: TarotCard[] = [
 export const transformationCards: TarotCard[] = [
   {
     id: "transformation-1",
-    name: "Awakening",
+    name: "The Call",
     number: 1,
     category: "transformation",
-    keywords: ["consciousness shift", "seeing clearly", "waking up", "breakthrough"],
-    upright: "A profound awakening is occurring. Consciousness is shifting and what was previously unseen is now clearly visible. This cannot be undone.",
-    reversed: "Resisting the awakening. Trying to go back to sleep after glimpsing truth.",
-    description: "Awakening is the crack in the shell of unconsciousness. Once you see, you cannot unsee. This card marks a consciousness threshold.",
-    advice: "What are you now seeing that you couldn't see before? Let the awakening complete itself. Don't minimize or dismiss what you're perceiving."
+    keywords: ["invitation", "threshold", "readiness", "new chapter"],
+    upright: "Something is summoning you forward. A call to step into a new chapter of growth is arriving — through a person, a crisis, a longing, or a quiet inner knowing.",
+    reversed: "Ignoring or deflecting the call. Choosing familiar comfort over the discomfort of genuine transformation.",
+    description: "Every transformation begins with a call. It may be gentle or brutal. It may arrive as a dream, a breakdown, a meeting, or a sudden knowing. The question is only whether you will answer.",
+    advice: "What is calling you right now that you've been hesitant to answer? The call doesn't repeat forever. What would saying 'yes' make possible?"
   },
   {
     id: "transformation-2",
-    name: "Initiation",
+    name: "The Descent",
     number: 2,
     category: "transformation",
-    keywords: ["threshold crossing", "rite of passage", "beginning of new level", "commitment"],
-    upright: "A threshold is being crossed. An initiation into a new level of experience, identity, or consciousness is underway.",
-    reversed: "Refusing the initiation or trying to cross a threshold without doing the necessary preparatory work.",
-    description: "Initiation is the formal crossing from one level of being to another. It requires leaving behind the old self at the threshold.",
-    advice: "What initiation are you currently undergoing? What old version of yourself must you leave at the threshold? What is being born?"
+    keywords: ["going under", "depths", "underworld journey", "necessary darkness"],
+    upright: "A necessary descent into the depths is being called for. Like Inanna descending to the underworld, you must go under to retrieve what was lost or reclaim what was buried.",
+    reversed: "Refusing the descent or becoming permanently lost in the underworld without finding the way back up.",
+    description: "The Descent is the soul's journey into darkness — not as punishment but as initiation. Every major transformation requires a going-under before a coming-through. What you find in the depths will change you.",
+    advice: "Are you being called to go deeper? What are you avoiding by staying on the surface? The descent is not the end — it is the path to what was lost."
   },
   {
     id: "transformation-3",
     name: "Death and Rebirth",
     number: 3,
     category: "transformation",
-    keywords: ["endings", "transformation", "regeneration", "completing cycles"],
-    upright: "A profound ending is opening the door to new life. What is dying is making way for what is being born. Trust the process.",
-    reversed: "Clinging to what is dying. Refusing necessary endings out of fear of what comes after.",
-    description: "Death and Rebirth is the most fundamental transformation cycle. Nothing real is ever lost — it is transformed.",
-    advice: "What is ending in your life right now? Can you grieve it fully while also trusting what is coming? Death is never the end of the story."
+    keywords: ["endings", "regeneration", "completing cycles", "necessary dying"],
+    upright: "A profound ending is opening the door to new life. What is dying is making space for what is being born. Nothing real is lost — it is transformed.",
+    reversed: "Clinging to what is already dying. Refusing necessary endings out of fear of what comes after the threshold.",
+    description: "Death and Rebirth is the most fundamental transformation cycle in nature and in the human soul. The caterpillar doesn't become a butterfly — it dissolves completely into possibility first.",
+    advice: "What is ending in your life right now? Can you grieve it fully while trusting what is coming? Death in any form is never the end of the story."
   },
   {
     id: "transformation-4",
-    name: "Integration",
+    name: "The Return",
     number: 4,
     category: "transformation",
-    keywords: ["wholeness", "bringing together", "accepting all parts", "synthesis"],
-    upright: "Integration of previously separated or rejected parts of the self is underway. Wholeness is being reclaimed.",
-    reversed: "Premature integration before parts are ready, or continuing to reject aspects of self that need acceptance.",
-    description: "Integration means welcoming all the parts of the self — light and shadow — into a coherent whole. Nothing is to be exiled.",
-    advice: "What part of yourself are you still rejecting? What would it feel like to say 'welcome' to that part? Wholeness includes everything."
+    keywords: ["coming back", "wisdom earned", "bringing back gifts", "homecoming"],
+    upright: "You are returning from a period of depth, difficulty, or transformation — and bringing what you found back into ordinary life. This is the hardest part of the hero's journey.",
+    reversed: "Ascending too quickly without integrating the wisdom of the descent. Or refusing to return — staying in the underworld when it's time to rise.",
+    description: "After every descent, the soul must return — not to who it was, but as who it has become. Bringing the treasure of transformation back into everyday life is the true final task.",
+    advice: "What wisdom are you bringing back from your recent period of difficulty or depth? How will you live differently because of what you've been through?"
   },
   {
     id: "transformation-5",
-    name: "The Descent",
+    name: "Courage",
     number: 5,
     category: "transformation",
-    keywords: ["going under", "depths", "underworld journey", "necessary darkness"],
-    upright: "A necessary descent into the depths is being called for. Like Inanna, you must go under to retrieve what was lost.",
-    reversed: "Refusing the descent or getting stuck in the underworld without finding the way back up.",
-    description: "The Descent is the soul's journey into the underworld — not as punishment but as initiation. What you find in the depths will transform you.",
-    advice: "Are you being called to go deeper? What are you avoiding by staying on the surface? The descent is not the end — it is the path to what was lost."
+    keywords: ["bravery", "facing fear", "bold action", "heart-strength"],
+    upright: "Courage is being called for — not the absence of fear, but the willingness to move forward despite it. Something real and important requires your bravery right now.",
+    reversed: "Letting fear make decisions. Choosing safety over authenticity. Courage being confused with recklessness.",
+    description: "The word 'courage' comes from the French 'coeur' — heart. True courage is not fearlessness but heart-strength: the capacity to act from the deepest place in you even when your hands are shaking.",
+    advice: "What would you do right now if you knew you could not fail? What would you do even if you might fail? That gap is where courage lives. Take one step."
   },
   {
     id: "transformation-6",
-    name: "The Ascent",
+    name: "Boundaries",
     number: 6,
     category: "transformation",
-    keywords: ["rising", "return", "bringing back wisdom", "the journey home"],
-    upright: "The ascent from a period of difficulty or depth. What was found in the underworld is now being integrated and brought back.",
-    reversed: "Ascending too quickly without integrating the wisdom of the descent.",
-    description: "After the descent comes the ascent — returning from the depths with treasure. The hardest part may be bringing the wisdom back into ordinary life.",
-    advice: "What are you bringing back from your recent period of difficulty or depth? How will you integrate what you've learned into your everyday life?"
+    keywords: ["limits", "self-respect", "saying no", "sacred space"],
+    upright: "The time has come to establish, hold, or strengthen a boundary. A limit is needed — not as a wall to keep love out, but as a fence that defines where you end and another begins.",
+    reversed: "Walls instead of boundaries. Using protection to prevent intimacy rather than to enable it. Or total absence of limits.",
+    description: "Boundaries are the architecture of the self. Without them, we cannot know where we end and another begins. A true boundary is not a punishment — it is a declaration of self-respect.",
+    advice: "What situation requires a clear limit right now? Name it specifically. A boundary without a consequence is just a wish. What will you actually do if the limit is crossed?"
   },
   {
     id: "transformation-7",
-    name: "Forgiveness",
+    name: "Compassion",
     number: 7,
     category: "transformation",
-    keywords: ["liberation", "release", "compassion", "breaking free"],
-    upright: "Forgiveness — of self or others — is the transformative act being called for. It is not condoning — it is releasing yourself from the prison of the past.",
-    reversed: "Premature forgiveness without genuine processing of what happened, or mistaking forgiveness for reconciliation.",
-    description: "Forgiveness is not a feeling — it is a choice to release yourself from the story of harm. It is medicine for the one who forgives.",
-    advice: "Who or what are you ready to release through forgiveness? Remember: forgiveness doesn't mean what happened was okay. It means you are free."
+    keywords: ["tender heart", "self-compassion", "suffering met with love", "kindness"],
+    upright: "Compassion — for self, for another, for the shared human condition — is the medicine this moment needs. Someone (perhaps you) needs to be met with tenderness rather than judgment.",
+    reversed: "Compassion without discernment, enabling harm under the name of love. Or the inability to extend compassion to oneself.",
+    description: "Compassion is not pity — it is the willingness to feel what another feels without losing yourself in it. It begins always with the self. We cannot give what we have not first offered inward.",
+    advice: "Who needs compassion right now — you or someone else? What would it feel like to say to yourself: 'Of course this hurts. Of course you're struggling. That's human'?"
   },
   {
     id: "transformation-8",
-    name: "Surrender",
+    name: "Trust",
     number: 8,
     category: "transformation",
-    keywords: ["releasing control", "trust", "allowing", "ceasing to fight"],
-    upright: "Surrender — not defeat but wise release of control. Stopping the fight against what is. Trusting a larger intelligence.",
-    reversed: "Capitulation out of exhaustion versus genuine surrender. Giving up is not the same as letting go.",
-    description: "Surrender is the greatest act of trust. It is ceasing to fight reality and allowing something larger than ego to move through the situation.",
-    advice: "What are you still fighting against? What would happen if you stopped fighting and simply allowed? Surrender is not weakness — it is wisdom."
+    keywords: ["faith", "surrender", "releasing control", "trusting life"],
+    upright: "Life is asking you to trust — in yourself, in another, in the unfolding of events. The grip of control is loosening in service of something wiser. Let go.",
+    reversed: "Misplaced trust in an untrustworthy source. Or the inability to trust even what is genuinely safe — cynicism masquerading as wisdom.",
+    description: "Trust is not naive — it is earned through discernment. And ultimately it must extend beyond what we can control: a trust in the intelligence of life itself, of becoming, of the path.",
+    advice: "What are you gripping so tightly right now? What would happen if you released the outcome and trusted the process? What would you need to believe for that to be possible?"
   },
   {
     id: "transformation-9",
-    name: "Illumination",
+    name: "Integration",
     number: 9,
     category: "transformation",
-    keywords: ["clarity", "revelation", "light in the darkness", "understanding"],
-    upright: "Illumination has arrived. Something previously dark or confusing is suddenly clear. A revelation is lighting the way forward.",
-    reversed: "The light is there but the eyes are not yet adjusted. Trusting the darkness while the illumination comes.",
-    description: "Illumination is the moment when what was dark becomes light. It doesn't require effort — it requires readiness to see.",
-    advice: "What has recently become clear that was previously dark or confusing? Trust the clarity. Don't second-guess the illumination you've been given."
+    keywords: ["wholeness", "bringing together", "accepting all parts", "synthesis"],
+    upright: "Integration of previously separated or rejected parts of the self is underway. The exile is coming home. Wholeness is being claimed — not by fixing, but by welcoming.",
+    reversed: "Premature integration before genuine processing. Or continuing to exile the very parts of self that most need acceptance and compassion.",
+    description: "Integration means welcoming all the parts of the self — light and shadow, wounded and whole — into the same home. Nothing is to be cast out. The self that integrates everything becomes unshakeable.",
+    advice: "What part of yourself are you still rejecting or hiding? What would it feel like to say 'welcome, you belong here too' to that part? Wholeness includes everything — especially the parts you're ashamed of."
   },
   {
     id: "transformation-10",
-    name: "Completion",
+    name: "Authenticity",
     number: 10,
     category: "transformation",
-    keywords: ["ending a cycle", "wholeness achieved", "harvest", "before beginning again"],
-    upright: "A cycle is completing. What began is now finished. Harvest what has been grown and prepare for the next beginning.",
-    reversed: "Inability to complete, or rushing through completion into the next cycle before fully honoring what is ending.",
-    description: "Completion is the sacred pause between one cycle and the next. It requires acknowledgment, harvest, and proper ceremony of ending.",
-    advice: "What cycle is completing in your life? Before rushing to the next thing, stop and honor what this chapter brought. What are you harvesting?"
+    keywords: ["true self", "dropping the mask", "genuine expression", "being real"],
+    upright: "The mask is ready to come off. A deeper, more authentic self is pushing through the performance. What is real in you is demanding to be expressed, even at the cost of approval.",
+    reversed: "Returning to the mask because authenticity felt too vulnerable or costly. Or mistaking a new persona for genuine authenticity.",
+    description: "Authenticity is not a destination — it is a daily practice of choosing the real over the performed. It requires ongoing courage because the world often rewards the mask and punishes what's underneath.",
+    advice: "In what area of your life are you performing rather than being? What would the real, unfiltered you say or do in this situation? What would it cost? What would it free?"
   },
   {
     id: "transformation-11",
-    name: "The Void",
+    name: "Liberation",
     number: 11,
     category: "transformation",
-    keywords: ["emptiness", "gestation", "the in-between", "not yet"],
-    upright: "The Void is the space between — after the old has ended and before the new has formed. Rest in the not-knowing.",
-    reversed: "Rushing to fill the void before something genuine can form. Impatience with the necessary emptiness.",
-    description: "The Void is pregnant with possibility. It is the darkness before creation, the silence before the music. Nothing is more fertile.",
-    advice: "Are you in the void right now? Can you resist the urge to fill it? Something essential is gestating in this emptiness. Give it time."
+    keywords: ["freedom", "release", "breaking chains", "emancipation"],
+    upright: "Liberation is here — from a story, a relationship, a belief, a pattern that has kept you small. The chains are breaking. What felt permanent is dissolving.",
+    reversed: "Freedom that frightens — refusing liberation because the prison has become familiar. Or premature release before the inner work is complete.",
+    description: "Liberation is not just external freedom — it is the inner release from the stories, identities, and beliefs that imprisoned the self. True liberation is terrifying because it removes all excuses.",
+    advice: "What has been keeping you bound that you are now ready to release? What belief, story, or relationship has served as your prison? Liberation is available. Are you ready for what freedom requires of you?"
   },
   {
     id: "transformation-12",
-    name: "Emergence",
+    name: "Awakening",
     number: 12,
     category: "transformation",
-    keywords: ["new self arising", "becoming", "born again", "first light"],
-    upright: "Something new is emerging — a new identity, a new chapter, a transformed self. Welcome what is being born with tenderness.",
-    reversed: "The emergence is being rushed or blocked. The new self needs protection and time to stabilize.",
-    description: "Emergence is the moment of birth — the new self stepping fully into the light. Tender, powerful, and profoundly hopeful.",
-    advice: "What new version of yourself is emerging right now? Treat it with gentleness — newborn things are fragile. Name what is becoming."
+    keywords: ["consciousness shift", "seeing clearly", "waking up", "irreversible knowing"],
+    upright: "A profound awakening is complete. Consciousness has shifted. What was previously unseen is now permanently, irreversibly visible. You cannot unknow what you now know.",
+    reversed: "Resisting the awakening. Trying desperately to return to sleep after glimpsing truth — but the light cannot be unseen.",
+    description: "Awakening is the culmination of the transformation journey — the moment when the self that has gone through the fire emerges with new eyes. It is not the end. It is the beginning of everything that matters.",
+    advice: "What are you now seeing with completely new eyes? What has permanently changed in how you see yourself, others, or the world? Let the awakening land. Let it change you. This is what you came here for."
   }
 ];
 

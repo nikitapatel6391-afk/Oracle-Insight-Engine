@@ -24,6 +24,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "note.text", selected: "note.text" }} />
         <Label>Notes</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="guide">
+        <Icon sf={{ default: "book", selected: "book.fill" }} />
+        <Label>Guide</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -93,6 +97,18 @@ function ClassicTabLayout() {
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="note.text" tintColor={color} size={22} />
+            ) : (
+              <Feather name="edit-3" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="guide"
+        options={{
+          title: "Guide",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="book" tintColor={color} size={22} />
             ) : (
               <Feather name="book-open" size={22} color={color} />
             ),
