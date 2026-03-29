@@ -9,13 +9,20 @@ import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 
 import Colors from "@/constants/colors";
 
-//IMPORTANT: iOS 26 Exists, feel free to use NativeTabs for native tabs with liquid glass support.
 function NativeTabLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Home</Label>
+        <Icon sf={{ default: "rectangle.on.rectangle", selected: "rectangle.on.rectangle.fill" }} />
+        <Label>Cards</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="spread">
+        <Icon sf={{ default: "shuffle", selected: "shuffle" }} />
+        <Label>Reading</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="notes">
+        <Icon sf={{ default: "note.text", selected: "note.text" }} />
+        <Label>Notes</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -23,37 +30,34 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const isDark = true;
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors.light.tint,
-        tabBarInactiveTintColor: Colors.light.tabIconDefault,
-        headerShown: true,
+        tabBarActiveTintColor: Colors.gold,
+        tabBarInactiveTintColor: Colors.mutedText,
+        headerShown: false,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : isDark ? "#000" : "#fff",
-          borderTopWidth: isWeb ? 1 : 0,
-          borderTopColor: isDark ? "#333" : "#ccc",
+          backgroundColor: isIOS ? "transparent" : Colors.tabBg,
+          borderTopWidth: 1,
+          borderTopColor: Colors.separator,
           elevation: 0,
-          ...(isWeb ? { height: 84 } : {}),
+          height: isWeb ? 84 : undefined,
         },
         tabBarBackground: () =>
           isIOS ? (
             <BlurView
-              intensity={100}
-              tint={isDark ? "dark" : "light"}
+              intensity={80}
+              tint="dark"
               style={StyleSheet.absoluteFill}
             />
           ) : isWeb ? (
             <View
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: isDark ? "#000" : "#fff" },
-              ]}
+              style={[StyleSheet.absoluteFill, { backgroundColor: Colors.tabBg }]}
             />
           ) : null,
       }}
@@ -61,12 +65,36 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: "Cards",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="house" tintColor={color} size={24} />
+              <SymbolView name="rectangle.on.rectangle" tintColor={color} size={22} />
             ) : (
-              <Feather name="home" size={22} color={color} />
+              <Feather name="layers" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="spread"
+        options={{
+          title: "Reading",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="shuffle" tintColor={color} size={22} />
+            ) : (
+              <Feather name="shuffle" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="notes"
+        options={{
+          title: "Notes",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="note.text" tintColor={color} size={22} />
+            ) : (
+              <Feather name="book-open" size={22} color={color} />
             ),
         }}
       />
@@ -80,3 +108,5 @@ export default function TabLayout() {
   }
   return <ClassicTabLayout />;
 }
+
+const styles = StyleSheet.create({});
