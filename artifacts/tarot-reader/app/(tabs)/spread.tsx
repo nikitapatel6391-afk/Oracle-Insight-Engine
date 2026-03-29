@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import {
   FlatList,
   Modal,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -13,12 +14,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
-import { allCards, categoryInfo, TarotCard } from "@/data/cards";
+import { allCards, categoryInfo, TarotCard, CardCategory } from "@/data/cards";
 import { CardDetail } from "@/components/CardDetail";
 
-interface DrawnCard {
-  card: TarotCard;
+interface PositionSlot {
   position: string;
+  card: TarotCard | null;
   isReversed: boolean;
 }
 
@@ -46,63 +47,118 @@ const SPREADS = [
   {
     name: "Celtic Cross",
     description: "Deep 6-card reading",
-    positions: [
-      "Present",
-      "Challenge",
-      "Past",
-      "Future",
-      "Root Cause",
-      "Outcome",
-    ],
+    positions: ["Present", "Challenge", "Past", "Future", "Root Cause", "Outcome"],
   },
 ];
 
-function drawRandomCards(count: number): DrawnCard[] {
-  const shuffled = [...allCards].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, count);
-  return selected.map((card, i) => ({
-    card,
-    position: "",
-    isReversed: Math.random() > 0.65,
-  }));
+type FilterMode = "all" | CardCategory;
+
+const FILTER_OPTIONS: { label: string; value: FilterMode; color?: string }[] = [
+  { label: "All", value: "all" },
+  { label: "Shadow", value: "shadow", color: Colors.shadowPurple },
+  { label: "Archetype", value: "archetype", color: Colors.archetypeTeal },
+  { label: "Transform", value: "transformation", color: Colors.transformGold },
+];
+
+function makeSlots(positions: string[]): PositionSlot[] {
+  return positions.map((p) => ({ position: p, card: null, isReversed: false }));
 }
 
 export default function SpreadScreen() {
   const insets = useSafeAreaInsets();
   const [selectedSpread, setSelectedSpread] = useState(SPREADS[0]);
-  const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([]);
-  const [viewingCard, setViewingCard] = useState<TarotCard | null>(null);
+  const [slots, setSlots] = useState<PositionSlot[]>(makeSlots(SPREADS[0].positions));
   const [showSpreadPicker, setShowSpreadPicker] = useState(false);
+
+  // Card picker state
+  const [pickingSlotIndex, setPickingSlotIndex] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [cardFilter, setCardFilter] = useState<FilterMode>("all");
+
+  // Card detail view
+  const [viewingCard, setViewingCard] = useState<TarotCard | null>(null);
 
   const topPadding = Platform.OS === "web" ? 67 : 0;
   const bottomPadding = Platform.OS === "web" ? 84 : 0;
 
-  const drawCards = useCallback(() => {
+  const filteredCards = useMemo(() => {
+    let cards = allCards;
+    if (cardFilter !== "all") cards = cards.filter((c) => c.category === cardFilter);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      cards = cards.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.keywords.some((k) => k.toLowerCase().includes(q))
+      );
+    }
+    return cards;
+  }, [searchQuery, cardFilter]);
+
+  const openCardPicker = useCallback((index: number) => {
+    setPickingSlotIndex(index);
+    setSearchQuery("");
+    setCardFilter("all");
+  }, []);
+
+  const selectCard = useCallback(
+    (card: TarotCard) => {
+      if (pickingSlotIndex === null) return;
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setSlots((prev) =>
+        prev.map((s, i) =>
+          i === pickingSlotIndex ? { ...s, card } : s
+        )
+      );
+      setPickingSlotIndex(null);
+    },
+    [pickingSlotIndex]
+  );
+
+  const removeCard = useCallback((index: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSlots((prev) =>
+      prev.map((s, i) => (i === index ? { ...s, card: null, isReversed: false } : s))
+    );
+  }, []);
+
+  const toggleReversed = useCallback((index: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSlots((prev) =>
+      prev.map((s, i) => (i === index ? { ...s, isReversed: !s.isReversed } : s))
+    );
+  }, []);
+
+  const clearAll = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const drawn = drawRandomCards(selectedSpread.positions.length);
-    const withPositions = drawn.map((d, i) => ({
-      ...d,
-      position: selectedSpread.positions[i],
-    }));
-    setDrawnCards(withPositions);
+    setSlots(makeSlots(selectedSpread.positions));
   }, [selectedSpread]);
 
-  const clearReading = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setDrawnCards([]);
-  }, []);
+  const hasAnyCard = slots.some((s) => s.card !== null);
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
+      {/* Header */}
       <View style={[styles.topBar, { paddingTop: Platform.OS === "web" ? 0 : insets.top + 12 }]}>
-        <Text style={styles.title}>Reading</Text>
-        <Text style={styles.subtitle}>Draw cards for a client session</Text>
+        <View style={styles.topBarRow}>
+          <View>
+            <Text style={styles.title}>Reading</Text>
+            <Text style={styles.subtitle}>Choose cards for each position</Text>
+          </View>
+          {hasAnyCard && (
+            <TouchableOpacity style={styles.clearBtn} onPress={clearAll}>
+              <Feather name="refresh-cw" size={14} color={Colors.mutedText} />
+              <Text style={styles.clearBtnText}>Clear</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding + 20 }]}
       >
+        {/* Spread selector */}
         <TouchableOpacity
           style={styles.spreadSelector}
           onPress={() => setShowSpreadPicker(true)}
@@ -115,64 +171,105 @@ export default function SpreadScreen() {
           <Feather name="chevron-down" size={18} color={Colors.mutedText} />
         </TouchableOpacity>
 
-        <View style={styles.actionsRow}>
-          <TouchableOpacity style={styles.drawButton} onPress={drawCards}>
-            <Feather name="shuffle" size={18} color={Colors.deepIndigo} />
-            <Text style={styles.drawButtonText}>Draw Cards</Text>
-          </TouchableOpacity>
-          {drawnCards.length > 0 && (
-            <TouchableOpacity style={styles.clearButton} onPress={clearReading}>
-              <Feather name="refresh-cw" size={16} color={Colors.mutedText} />
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* Position slots */}
+        <View style={styles.slots}>
+          {slots.map((slot, index) => {
+            const catInfo = slot.card ? categoryInfo[slot.card.category] : null;
+            return (
+              <View key={index} style={styles.slotWrapper}>
+                <Text style={styles.slotPositionLabel}>{slot.position}</Text>
 
-        {drawnCards.length === 0 ? (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIcon}>
-              <Feather name="layers" size={32} color={Colors.gold + "80"} />
-            </View>
-            <Text style={styles.emptyTitle}>Ready for a reading</Text>
-            <Text style={styles.emptyText}>
-              Select a spread and draw cards to begin a client session
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.drawnCards}>
-            {drawnCards.map((drawn, index) => {
-              const catInfo = categoryInfo[drawn.card.category];
-              return (
-                <TouchableOpacity
-                  key={`${drawn.card.id}-${index}`}
-                  style={styles.drawnCardItem}
-                  onPress={() => setViewingCard(drawn.card)}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.drawnCardLeft}>
-                    <Text style={styles.positionLabel}>{drawn.position}</Text>
-                    <Text style={styles.drawnCardName}>{drawn.card.name}</Text>
-                    <View style={styles.drawnCardMeta}>
-                      <View style={[styles.catPill, { backgroundColor: catInfo.color + "25" }]}>
-                        <Text style={[styles.catPillText, { color: catInfo.color }]}>
-                          {drawn.card.category}
-                        </Text>
-                      </View>
-                      {drawn.isReversed && (
-                        <View style={styles.reversedPill}>
-                          <Feather name="arrow-down" size={10} color={Colors.accentPink} />
-                          <Text style={styles.reversedText}>Reversed</Text>
+                {slot.card ? (
+                  <View style={[styles.filledSlot, { borderColor: catInfo!.color + "60" }]}>
+                    <TouchableOpacity
+                      style={styles.filledSlotMain}
+                      onPress={() => setViewingCard(slot.card!)}
+                      activeOpacity={0.75}
+                    >
+                      <View style={styles.filledSlotLeft}>
+                        <View style={[styles.slotNumBadge, { backgroundColor: catInfo!.color + "25" }]}>
+                          <Text style={[styles.slotNum, { color: catInfo!.color }]}>
+                            {slot.card.number}
+                          </Text>
                         </View>
-                      )}
+                        <View style={styles.filledSlotInfo}>
+                          <Text style={styles.filledCardName}>{slot.card.name}</Text>
+                          <View style={styles.filledCardMeta}>
+                            <View style={[styles.catPill, { backgroundColor: catInfo!.color + "20" }]}>
+                              <Text style={[styles.catPillText, { color: catInfo!.color }]}>
+                                {slot.card.category}
+                              </Text>
+                            </View>
+                            {slot.isReversed && (
+                              <View style={styles.reversedPill}>
+                                <Feather name="arrow-down" size={9} color={Colors.accentPink} />
+                                <Text style={styles.reversedText}>Reversed</Text>
+                              </View>
+                            )}
+                          </View>
+                        </View>
+                      </View>
+                      <Feather name="chevron-right" size={15} color={Colors.mutedText} />
+                    </TouchableOpacity>
+
+                    {/* Actions row */}
+                    <View style={styles.slotActions}>
+                      <TouchableOpacity
+                        style={[
+                          styles.slotActionBtn,
+                          slot.isReversed && styles.slotActionBtnActive,
+                        ]}
+                        onPress={() => toggleReversed(index)}
+                      >
+                        <Feather
+                          name={slot.isReversed ? "arrow-down" : "arrow-up"}
+                          size={13}
+                          color={slot.isReversed ? Colors.accentPink : Colors.mutedText}
+                        />
+                        <Text
+                          style={[
+                            styles.slotActionText,
+                            slot.isReversed && { color: Colors.accentPink },
+                          ]}
+                        >
+                          {slot.isReversed ? "Reversed" : "Upright"}
+                        </Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.slotActionBtn}
+                        onPress={() => openCardPicker(index)}
+                      >
+                        <Feather name="refresh-cw" size={13} color={Colors.mutedText} />
+                        <Text style={styles.slotActionText}>Change</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.slotActionBtn}
+                        onPress={() => removeCard(index)}
+                      >
+                        <Feather name="x" size={13} color={Colors.mutedText} />
+                        <Text style={styles.slotActionText}>Remove</Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
-                  <Feather name="chevron-right" size={16} color={Colors.mutedText} />
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        )}
+                ) : (
+                  <TouchableOpacity
+                    style={styles.emptySlot}
+                    onPress={() => openCardPicker(index)}
+                    activeOpacity={0.7}
+                  >
+                    <Feather name="plus-circle" size={20} color={Colors.gold + "90"} />
+                    <Text style={styles.emptySlotText}>Choose a card</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
 
+      {/* Spread Picker Modal */}
       <Modal
         visible={showSpreadPicker}
         animationType="slide"
@@ -197,7 +294,7 @@ export default function SpreadScreen() {
                 ]}
                 onPress={() => {
                   setSelectedSpread(item);
-                  setDrawnCards([]);
+                  setSlots(makeSlots(item.positions));
                   setShowSpreadPicker(false);
                 }}
               >
@@ -219,6 +316,119 @@ export default function SpreadScreen() {
         </View>
       </Modal>
 
+      {/* Card Picker Modal */}
+      <Modal
+        visible={pickingSlotIndex !== null}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setPickingSlotIndex(null)}
+      >
+        <View style={styles.cardPickerModal}>
+          <View style={styles.pickerHeader}>
+            <View>
+              <Text style={styles.pickerTitle}>Choose Card</Text>
+              {pickingSlotIndex !== null && (
+                <Text style={styles.pickerSubtitle}>
+                  for: {slots[pickingSlotIndex]?.position}
+                </Text>
+              )}
+            </View>
+            <TouchableOpacity onPress={() => setPickingSlotIndex(null)}>
+              <Feather name="x" size={20} color={Colors.mutedText} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Search */}
+          <View style={styles.searchRow}>
+            <View style={styles.searchBar}>
+              <Feather name="search" size={15} color={Colors.mutedText} />
+              <TextInput
+                style={styles.searchInput}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Search by name or keyword..."
+                placeholderTextColor={Colors.mutedText}
+                autoCorrect={false}
+                autoCapitalize="none"
+                clearButtonMode="while-editing"
+              />
+            </View>
+          </View>
+
+          {/* Category filter */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.filterScroll}
+            contentContainerStyle={styles.filterRow}
+          >
+            {FILTER_OPTIONS.map((opt) => (
+              <TouchableOpacity
+                key={opt.value}
+                style={[
+                  styles.filterChip,
+                  cardFilter === opt.value && styles.filterChipActive,
+                  cardFilter === opt.value && opt.color
+                    ? { backgroundColor: opt.color + "22", borderColor: opt.color + "66" }
+                    : {},
+                ]}
+                onPress={() => setCardFilter(opt.value)}
+              >
+                {opt.color && (
+                  <View style={[styles.filterDot, { backgroundColor: opt.color }]} />
+                )}
+                <Text
+                  style={[
+                    styles.filterText,
+                    cardFilter === opt.value && styles.filterTextActive,
+                    cardFilter === opt.value && opt.color ? { color: opt.color } : {},
+                  ]}
+                >
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* Card list */}
+          <FlatList
+            data={filteredCards}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => {
+              const catInfo = categoryInfo[item.category];
+              return (
+                <TouchableOpacity
+                  style={styles.cardPickerItem}
+                  onPress={() => selectCard(item)}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.cardPickerBadge, { backgroundColor: catInfo.color + "25" }]}>
+                    <Text style={[styles.cardPickerNum, { color: catInfo.color }]}>
+                      {item.number}
+                    </Text>
+                  </View>
+                  <View style={styles.cardPickerInfo}>
+                    <Text style={styles.cardPickerName}>{item.name}</Text>
+                    <Text style={styles.cardPickerKeywords} numberOfLines={1}>
+                      {item.keywords.slice(0, 3).join(" · ")}
+                    </Text>
+                  </View>
+                  <View style={[styles.cardPickerDot, { backgroundColor: catInfo.color }]} />
+                </TouchableOpacity>
+              );
+            }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 40 }}
+            ListEmptyComponent={
+              <View style={styles.noResults}>
+                <Text style={styles.noResultsText}>No cards match your search</Text>
+              </View>
+            }
+          />
+        </View>
+      </Modal>
+
+      {/* Card Detail Modal */}
       <Modal
         visible={!!viewingCard}
         animationType="slide"
@@ -234,15 +444,17 @@ export default function SpreadScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.deepIndigo,
-  },
+  container: { flex: 1, backgroundColor: Colors.deepIndigo },
   topBar: {
     paddingHorizontal: 20,
     paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: Colors.separator,
+  },
+  topBarRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
   },
   title: {
     fontSize: 28,
@@ -250,15 +462,21 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
-  subtitle: {
-    fontSize: 12,
-    color: Colors.mutedText,
-    marginTop: 2,
+  subtitle: { fontSize: 12, color: Colors.mutedText, marginTop: 2 },
+  clearBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    backgroundColor: Colors.cardBg,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
   },
-  scroll: {
-    padding: 16,
-    gap: 16,
-  },
+  clearBtnText: { fontSize: 13, color: Colors.mutedText, fontWeight: "500" },
+  scroll: { padding: 16, gap: 12 },
+
   spreadSelector: {
     flexDirection: "row",
     alignItems: "center",
@@ -267,12 +485,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: Colors.cardBorder,
-    marginBottom: 12,
+    marginBottom: 4,
   },
-  spreadSelectorLeft: {
-    flex: 1,
-    gap: 2,
-  },
+  spreadSelectorLeft: { flex: 1, gap: 2 },
   spreadSelectorLabel: {
     fontSize: 11,
     fontWeight: "600",
@@ -281,117 +496,58 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     marginBottom: 2,
   },
-  spreadSelectorName: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: Colors.white,
-  },
-  spreadSelectorDesc: {
-    fontSize: 13,
-    color: Colors.mutedText,
-    marginTop: 2,
-  },
-  actionsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 16,
-  },
-  drawButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: Colors.gold,
-    borderRadius: 14,
-    paddingVertical: 14,
-  },
-  drawButtonText: {
-    fontSize: 16,
+  spreadSelectorName: { fontSize: 17, fontWeight: "600", color: Colors.white },
+  spreadSelectorDesc: { fontSize: 13, color: Colors.mutedText, marginTop: 2 },
+
+  slots: { gap: 10 },
+  slotWrapper: { gap: 6 },
+  slotPositionLabel: {
+    fontSize: 11,
     fontWeight: "700",
-    color: Colors.deepIndigo,
-  },
-  clearButton: {
-    width: 50,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.cardBg,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.cardBorder,
-  },
-  emptyState: {
-    alignItems: "center",
-    paddingTop: 40,
-    gap: 10,
-  },
-  emptyIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    backgroundColor: Colors.cardBg,
-    borderWidth: 1,
-    borderColor: Colors.cardBorder,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 4,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: Colors.offWhite,
-  },
-  emptyText: {
-    fontSize: 14,
-    color: Colors.mutedText,
-    textAlign: "center",
-    paddingHorizontal: 20,
-    lineHeight: 22,
-  },
-  drawnCards: {
-    gap: 10,
-  },
-  drawnCardItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: Colors.cardBg,
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.cardBorder,
-  },
-  drawnCardLeft: {
-    flex: 1,
-    gap: 4,
-  },
-  positionLabel: {
-    fontSize: 11,
-    fontWeight: "600",
     color: Colors.gold,
-    letterSpacing: 0.8,
+    letterSpacing: 1,
     textTransform: "uppercase",
+    paddingLeft: 2,
   },
-  drawnCardName: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: Colors.white,
-  },
-  drawnCardMeta: {
+
+  emptySlot: {
     flexDirection: "row",
-    gap: 6,
-    marginTop: 4,
     alignItems: "center",
+    gap: 10,
+    backgroundColor: Colors.cardBg,
+    borderRadius: 14,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: Colors.cardBorder,
+    borderStyle: "dashed",
   },
-  catPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
+  emptySlotText: { fontSize: 15, color: Colors.mutedText, fontWeight: "500" },
+
+  filledSlot: {
+    backgroundColor: Colors.cardBg,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    overflow: "hidden",
   },
-  catPillText: {
-    fontSize: 11,
-    fontWeight: "600",
-    textTransform: "capitalize",
+  filledSlotMain: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
   },
+  filledSlotLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
+  slotNumBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  slotNum: { fontSize: 13, fontWeight: "700", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif" },
+  filledSlotInfo: { flex: 1 },
+  filledCardName: { fontSize: 15, fontWeight: "600", color: Colors.white },
+  filledCardMeta: { flexDirection: "row", gap: 6, marginTop: 4, alignItems: "center" },
+  catPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  catPillText: { fontSize: 11, fontWeight: "600", textTransform: "capitalize" },
   reversedPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -401,19 +557,31 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: Colors.accentPink + "20",
   },
-  reversedText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: Colors.accentPink,
+  reversedText: { fontSize: 11, fontWeight: "600", color: Colors.accentPink },
+
+  slotActions: {
+    flexDirection: "row",
+    borderTopWidth: 1,
+    borderTopColor: Colors.separator,
   },
-  pickerModal: {
+  slotActionBtn: {
     flex: 1,
-    backgroundColor: Colors.deepIndigo,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    paddingVertical: 10,
   },
+  slotActionBtnActive: {},
+  slotActionText: { fontSize: 12, color: Colors.mutedText, fontWeight: "500" },
+
+  // Modals
+  pickerModal: { flex: 1, backgroundColor: Colors.deepIndigo },
+  cardPickerModal: { flex: 1, backgroundColor: Colors.deepIndigo },
   pickerHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-start",
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: Colors.separator,
@@ -424,6 +592,74 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
+  pickerSubtitle: { fontSize: 13, color: Colors.gold, marginTop: 3 },
+
+  searchRow: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: Colors.cardBg,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+  },
+  searchInput: { flex: 1, fontSize: 15, color: Colors.offWhite, padding: 0 },
+
+  filterScroll: { maxHeight: 44 },
+  filterRow: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    gap: 8,
+    paddingBottom: 10,
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: Colors.cardBg,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+  },
+  filterChipActive: {},
+  filterDot: { width: 6, height: 6, borderRadius: 3 },
+  filterText: { fontSize: 13, fontWeight: "500", color: Colors.mutedText },
+  filterTextActive: { color: Colors.white, fontWeight: "600" },
+
+  cardPickerItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.separator,
+    gap: 12,
+  },
+  cardPickerBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardPickerNum: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  cardPickerInfo: { flex: 1 },
+  cardPickerName: { fontSize: 15, fontWeight: "600", color: Colors.offWhite },
+  cardPickerKeywords: { fontSize: 12, color: Colors.mutedText, marginTop: 2 },
+  cardPickerDot: { width: 6, height: 6, borderRadius: 3 },
+
+  noResults: { alignItems: "center", paddingTop: 40 },
+  noResultsText: { fontSize: 15, color: Colors.mutedText },
+
   spreadOption: {
     flexDirection: "row",
     alignItems: "center",
@@ -439,23 +675,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.gold + "80",
     backgroundColor: Colors.gold + "10",
   },
-  spreadOptionLeft: {
-    flex: 1,
-    gap: 2,
-  },
-  spreadOptionName: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: Colors.white,
-  },
-  spreadOptionDesc: {
-    fontSize: 13,
-    color: Colors.mutedText,
-    marginTop: 2,
-  },
-  spreadOptionPositions: {
-    fontSize: 11,
-    color: Colors.mutedText,
-    marginTop: 4,
-  },
+  spreadOptionLeft: { flex: 1, gap: 2 },
+  spreadOptionName: { fontSize: 16, fontWeight: "600", color: Colors.white },
+  spreadOptionDesc: { fontSize: 13, color: Colors.mutedText, marginTop: 2 },
+  spreadOptionPositions: { fontSize: 11, color: Colors.mutedText, marginTop: 4 },
 });
