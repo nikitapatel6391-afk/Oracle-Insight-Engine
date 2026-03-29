@@ -15,13 +15,13 @@ export interface TarotCard {
 export const shadowCards: TarotCard[] = [
   {
     id: "shadow-1",
-    name: "The Wounded Child",
+    name: "Shadow Child",
     number: 1,
     category: "shadow",
     keywords: ["vulnerability", "innocence", "past trauma", "abandonment"],
-    upright: "Unhealed wounds from childhood surface. The client carries pain from early experiences that still shape their present behavior and relationships.",
+    upright: "Unhealed wounds from childhood surface. The client carries pain from early experiences that still shape their present behaviour and relationships. The child within is asking to be seen.",
     reversed: "Healing the inner child, reclaiming innocence, moving past old wounds with compassion and understanding.",
-    description: "Represents the part of us that was hurt before we could protect ourselves. This shadow holds our deepest wounds and also our greatest capacity for healing.",
+    description: "The Shadow Child represents the part of us that was hurt before we could protect ourselves. This shadow holds our deepest wounds and also our greatest capacity for healing and tenderness.",
     advice: "Acknowledge the child within. What would you tell your younger self right now? Compassion for the past self opens the door to present healing."
   },
   {
@@ -48,14 +48,14 @@ export const shadowCards: TarotCard[] = [
   },
   {
     id: "shadow-4",
-    name: "The Prostitute",
+    name: "The Suppressor",
     number: 4,
     category: "shadow",
-    keywords: ["compromise", "selling out", "integrity", "survival"],
-    upright: "The client is compromising their integrity or values for security, approval, or survival. Where are you selling yourself short?",
-    reversed: "Reclaiming values and integrity. Choosing authenticity over comfort or security at the cost of self.",
-    description: "Not about literal prostitution — this shadow represents any time we compromise our soul's truth for survival, security, or approval.",
-    advice: "What are you tolerating that compromises who you truly are? Name the price you're paying. Is the trade worth it to you?"
+    keywords: ["suppression", "burying feelings", "denial", "keeping the lid on"],
+    upright: "Emotions, truths, or experiences are being suppressed — pushed down before they can be felt or expressed. What is being kept beneath the surface is building pressure.",
+    reversed: "What has been suppressed is beginning to surface. The held breath is releasing. Feelings long denied are finding their way into the light.",
+    description: "The Suppressor keeps peace at the cost of truth. It has learned that certain feelings, needs, or truths are too dangerous or too much for others to handle — and so they are buried. The cost is always paid eventually.",
+    advice: "What have you been suppressing that needs to be expressed? What feelings have you told yourself are not allowed? Name what is held down. It is asking to be heard."
   },
   {
     id: "shadow-5",
@@ -202,14 +202,14 @@ export const shadowCards: TarotCard[] = [
   },
   {
     id: "shadow-18",
-    name: "The Rebel",
+    name: "Rebel Without Cause",
     number: 18,
     category: "shadow",
-    keywords: ["defiance", "rejection of authority", "anti-establishment", "reactivity"],
-    upright: "Reflexive rebellion against authority or structure without discernment. Reactivity masquerading as freedom.",
-    reversed: "Choosing conscious boundaries and authentic defiance. Knowing what you truly stand for rather than just against.",
-    description: "The shadow Rebel says no automatically — to authority, rules, or structure — without asking whether that 'no' serves their actual values.",
-    advice: "Is this defiance conscious or reactive? What are you really saying no to, and what are you saying yes to by doing so?"
+    keywords: ["defiance", "rejection of authority", "reactivity", "rebellion for its own sake"],
+    upright: "Reflexive rebellion against authority, structure, or expectation — without discernment about whether this defiance truly serves the self. Reactivity masquerading as freedom.",
+    reversed: "Moving from reaction to conscious choice. Discovering what you truly stand for, not just what you stand against.",
+    description: "The Rebel Without Cause says no automatically — to authority, to rules, to anything that feels like control — without asking whether that 'no' serves their actual values or simply protects a wound.",
+    advice: "Is this defiance conscious or reactive? What are you really saying no to, and what are you saying yes to by doing so? Rebellion that serves no clear purpose often serves an old wound."
   },
   {
     id: "shadow-19",
@@ -455,14 +455,14 @@ export const shadowCards: TarotCard[] = [
   },
   {
     id: "shadow-41",
-    name: "The Pretender",
+    name: "The Imposter",
     number: 41,
     category: "shadow",
-    keywords: ["impostor syndrome", "fraud", "false competence", "bluffing"],
-    upright: "Impostor syndrome or actual pretension is active. The client either genuinely lacks skills they claim or fears being 'found out' despite real competence.",
-    reversed: "Accepting genuine accomplishments and growing into real competence. The pretending ends — and the real self is enough.",
-    description: "The Pretender is caught in a lie — either they're performing competence they don't have, or they can't believe in the competence they do have.",
-    advice: "Are you actually underprepared, or do you just feel like you are? What would happen if people knew what you actually know and don't know?"
+    keywords: ["impostor syndrome", "fraud", "performing a false self", "fear of being found out"],
+    upright: "The client is performing a version of themselves that doesn't feel true — either faking competence or confidence they don't feel, or living a life that belongs to someone else's expectations.",
+    reversed: "The performance is ending. The real self is beginning to emerge from behind the mask — tentatively, bravely.",
+    description: "The Imposter has learned that the real self is not enough — and so constructs a more acceptable version. It is exhausting to maintain. Beneath the performance is always a person desperate to be seen as they truly are.",
+    advice: "Where are you performing rather than being? Who would you be if you stopped needing to impress or convince anyone? The real you is the one worth knowing."
   },
   {
     id: "shadow-42",
