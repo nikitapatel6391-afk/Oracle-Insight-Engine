@@ -450,56 +450,74 @@ export default function SpreadScreen() {
         onRequestClose={() => setPickingSlotIndex(null)}
       >
         <View style={styles.cardPickerModal}>
-          <View style={styles.pickerHeader}>
-            <View>
-              <Text style={styles.pickerTitle}>Choose Card</Text>
-              {pickingSlotIndex !== null && (
-                <Text style={styles.pickerSubtitle}>for: {slots[pickingSlotIndex]?.position}</Text>
-              )}
-            </View>
-            <TouchableOpacity onPress={() => setPickingSlotIndex(null)}>
-              <Feather name="x" size={20} color={Colors.mutedText} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.searchRow}>
-            <View style={styles.searchBar}>
-              <Feather name="search" size={15} color={Colors.mutedText} />
-              <TextInput
-                style={styles.searchInput}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Search by name or keyword..."
-                placeholderTextColor={Colors.mutedText}
-                autoCorrect={false}
-                autoCapitalize="none"
-                clearButtonMode="while-editing"
-              />
-            </View>
-          </View>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterRow}>
-            {FILTER_OPTIONS.map((opt) => (
-              <TouchableOpacity
-                key={opt.value}
-                style={[
-                  styles.filterChip,
-                  cardFilter === opt.value && styles.filterChipActive,
-                  cardFilter === opt.value && opt.color
-                    ? { backgroundColor: opt.color + "22", borderColor: opt.color + "66" }
-                    : {},
-                ]}
-                onPress={() => setCardFilter(opt.value)}
-              >
-                {opt.color && <View style={[styles.filterDot, { backgroundColor: opt.color }]} />}
-                <Text style={[styles.filterText, cardFilter === opt.value && styles.filterTextActive, cardFilter === opt.value && opt.color ? { color: opt.color } : {}]}>
-                  {opt.label}
-                </Text>
+          {/* Fixed top section — header + search + filters */}
+          <View style={styles.cardPickerTop}>
+            <View style={styles.pickerHeader}>
+              <View>
+                <Text style={styles.pickerTitle}>Choose Card</Text>
+                {pickingSlotIndex !== null && (
+                  <Text style={styles.pickerSubtitle}>for: {slots[pickingSlotIndex]?.position}</Text>
+                )}
+              </View>
+              <TouchableOpacity onPress={() => setPickingSlotIndex(null)}>
+                <Feather name="x" size={20} color={Colors.mutedText} />
               </TouchableOpacity>
-            ))}
-          </ScrollView>
+            </View>
 
+            <View style={styles.searchRow}>
+              <View style={styles.searchBar}>
+                <Feather name="search" size={15} color={Colors.mutedText} />
+                <TextInput
+                  style={styles.searchInput}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder="Search by name or keyword..."
+                  placeholderTextColor={Colors.mutedText}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                  clearButtonMode="while-editing"
+                />
+              </View>
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterRow}
+              style={styles.filterScroll}
+            >
+              {FILTER_OPTIONS.map((opt) => (
+                <TouchableOpacity
+                  key={opt.value}
+                  style={[
+                    styles.filterChip,
+                    cardFilter === opt.value && styles.filterChipActive,
+                    cardFilter === opt.value && opt.color
+                      ? { backgroundColor: opt.color + "22", borderColor: opt.color + "66" }
+                      : {},
+                  ]}
+                  onPress={() => setCardFilter(opt.value)}
+                >
+                  {opt.color && <View style={[styles.filterDot, { backgroundColor: opt.color }]} />}
+                  <Text
+                    style={[
+                      styles.filterText,
+                      cardFilter === opt.value && styles.filterTextActive,
+                      cardFilter === opt.value && opt.color ? { color: opt.color } : {},
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <View style={styles.cardPickerDivider} />
+          </View>
+
+          {/* Scrollable card list — takes all remaining space */}
           <FlatList
+            style={styles.cardPickerList}
             data={filteredCards}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => {
@@ -513,7 +531,7 @@ export default function SpreadScreen() {
                     <Text style={styles.cardPickerName}>{item.name}</Text>
                     <Text style={styles.cardPickerKeywords} numberOfLines={1}>{item.keywords.slice(0, 3).join(" · ")}</Text>
                   </View>
-                  <View style={[styles.cardPickerDot, { backgroundColor: catInfo.color }]} />
+                  <View style={[styles.cardPickerDot2, { backgroundColor: catInfo.color }]} />
                 </TouchableOpacity>
               );
             }}
@@ -779,7 +797,14 @@ const styles = StyleSheet.create({
 
   // Modals shared
   pickerModal: { flex: 1, backgroundColor: Colors.deepIndigo },
-  cardPickerModal: { flex: 1, backgroundColor: Colors.deepIndigo },
+  cardPickerModal: { flex: 1, backgroundColor: Colors.deepIndigo, flexDirection: "column" },
+  cardPickerTop: { flexShrink: 0 },
+  cardPickerDivider: {
+    height: 1,
+    backgroundColor: Colors.separator,
+    marginTop: 2,
+  },
+  cardPickerList: { flex: 1 },
   pickerHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -808,8 +833,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.cardBorder,
   },
   searchInput: { flex: 1, fontSize: 15, color: Colors.offWhite, padding: 0 },
-  filterScroll: { maxHeight: 44 },
-  filterRow: { flexDirection: "row", paddingHorizontal: 16, gap: 8, paddingBottom: 10 },
+  filterScroll: { height: 48, flexGrow: 0 },
+  filterRow: { flexDirection: "row", paddingHorizontal: 16, gap: 8, alignItems: "center" },
   filterChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -840,6 +865,7 @@ const styles = StyleSheet.create({
   cardPickerName: { fontSize: 15, fontWeight: "600", color: Colors.offWhite },
   cardPickerKeywords: { fontSize: 12, color: Colors.mutedText, marginTop: 2 },
   cardPickerDot: { width: 6, height: 6, borderRadius: 3 },
+  cardPickerDot2: { width: 6, height: 6, borderRadius: 3 },
   noResults: { alignItems: "center", paddingTop: 40 },
   noResultsText: { fontSize: 15, color: Colors.mutedText },
   spreadOption: {
