@@ -16,6 +16,8 @@ import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { allCards, categoryInfo, TarotCard, CardCategory } from "@/data/cards";
 import { CardDetail } from "@/components/CardDetail";
+import { PremiumPaywall } from "@/components/PremiumPaywall";
+import { usePremium } from "@/contexts/PremiumContext";
 
 interface PositionSlot {
   position: string;
@@ -202,6 +204,7 @@ function makeSlots(positions: string[]): PositionSlot[] {
 }
 
 export default function SpreadScreen() {
+  const { isPremium } = usePremium();
   const insets = useSafeAreaInsets();
   const [selectedSpread, setSelectedSpread] = useState(SPREADS[0]);
   const [slots, setSlots] = useState<PositionSlot[]>(makeSlots(SPREADS[0].positions));
@@ -276,6 +279,15 @@ export default function SpreadScreen() {
     const r = generateReading(slots, selectedSpread.name);
     setReading(r);
   }, [slots, selectedSpread]);
+
+  if (!isPremium) {
+    return (
+      <PremiumPaywall
+        featureName="Spread Readings"
+        featureDescription="Build multi-card spreads, assign cards to each position manually, and generate a full narrative reading to guide your client session."
+      />
+    );
+  }
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>

@@ -17,6 +17,8 @@ import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "expo-router";
 import Colors from "@/constants/colors";
+import { PremiumPaywall } from "@/components/PremiumPaywall";
+import { usePremium } from "@/contexts/PremiumContext";
 
 interface SessionNote {
   id: string;
@@ -48,6 +50,7 @@ function formatDate(ts: number): string {
 }
 
 export default function NotesScreen() {
+  const { isPremium } = usePremium();
   const insets = useSafeAreaInsets();
   const [notes, setNotes] = useState<SessionNote[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -61,9 +64,18 @@ export default function NotesScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      loadNotes().then(setNotes);
-    }, [])
+      if (isPremium) loadNotes().then(setNotes);
+    }, [isPremium])
   );
+
+  if (!isPremium) {
+    return (
+      <PremiumPaywall
+        featureName="Session Notes"
+        featureDescription="Keep private, organized notes for each client reading — track card selections, observations, and follow-up insights."
+      />
+    );
+  }
 
   const openNewNote = () => {
     setEditingNote(null);

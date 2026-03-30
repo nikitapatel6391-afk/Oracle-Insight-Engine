@@ -91,6 +91,16 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/tarot-reader` (`@workspace/tarot-reader`)
+
+Expo React Native mobile app — Tarot Card Reference & Reading Tool for practitioners.
+
+- **Tabs**: Cards (free), Guide (free), Reading (premium), Notes (premium)
+- **Premium system**: `contexts/PremiumContext.tsx` stores membership state in AsyncStorage. `components/PremiumPaywall.tsx` renders a full paywall with feature comparison, pricing, and unlock flow when free users access Reading or Notes.
+- **Tab lock badges**: Reading and Notes tabs show a small gold lock badge via `_layout.tsx` → `LockBadge` component when user is not premium.
+- **Card data**: `data/cards.ts` — 44 Shadow, 44 Archetype, 12 Transformation cards
+- **Design**: Dark indigo/gold palette; Shadow=#8B6BE8, Archetype=#4ECDC4, Transformation=#F7B731
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

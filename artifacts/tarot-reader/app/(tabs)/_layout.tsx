@@ -8,6 +8,30 @@ import React from "react";
 import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 
 import Colors from "@/constants/colors";
+import { usePremium } from "@/contexts/PremiumContext";
+
+function LockBadge() {
+  return (
+    <View style={styles.lockBadge}>
+      <Feather name="lock" size={8} color={Colors.gold} />
+    </View>
+  );
+}
+
+function TabIcon({
+  children,
+  locked,
+}: {
+  children: React.ReactNode;
+  locked: boolean;
+}) {
+  return (
+    <View style={styles.tabIconWrapper}>
+      {children}
+      {locked && <LockBadge />}
+    </View>
+  );
+}
 
 function NativeTabLayout() {
   return (
@@ -33,8 +57,7 @@ function NativeTabLayout() {
 }
 
 function ClassicTabLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = true;
+  const { isPremium } = usePremium();
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
@@ -70,48 +93,60 @@ function ClassicTabLayout() {
         name="index"
         options={{
           title: "Cards",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="rectangle.on.rectangle" tintColor={color} size={22} />
-            ) : (
-              <Feather name="layers" size={22} color={color} />
-            ),
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={false}>
+              {isIOS ? (
+                <SymbolView name="rectangle.on.rectangle" tintColor={color} size={22} />
+              ) : (
+                <Feather name="layers" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
         }}
       />
       <Tabs.Screen
         name="spread"
         options={{
           title: "Reading",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="shuffle" tintColor={color} size={22} />
-            ) : (
-              <Feather name="shuffle" size={22} color={color} />
-            ),
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={!isPremium}>
+              {isIOS ? (
+                <SymbolView name="shuffle" tintColor={color} size={22} />
+              ) : (
+                <Feather name="shuffle" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
         }}
       />
       <Tabs.Screen
         name="notes"
         options={{
           title: "Notes",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="note.text" tintColor={color} size={22} />
-            ) : (
-              <Feather name="edit-3" size={22} color={color} />
-            ),
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={!isPremium}>
+              {isIOS ? (
+                <SymbolView name="note.text" tintColor={color} size={22} />
+              ) : (
+                <Feather name="edit-3" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
         }}
       />
       <Tabs.Screen
         name="guide"
         options={{
           title: "Guide",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="book" tintColor={color} size={22} />
-            ) : (
-              <Feather name="book-open" size={22} color={color} />
-            ),
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={false}>
+              {isIOS ? (
+                <SymbolView name="book" tintColor={color} size={22} />
+              ) : (
+                <Feather name="book-open" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
         }}
       />
     </Tabs>
@@ -125,4 +160,23 @@ export default function TabLayout() {
   return <ClassicTabLayout />;
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  tabIconWrapper: {
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  lockBadge: {
+    position: "absolute",
+    top: -4,
+    right: -8,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: Colors.deepIndigo,
+    borderWidth: 1,
+    borderColor: Colors.gold + "60",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
