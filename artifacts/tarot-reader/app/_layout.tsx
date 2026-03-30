@@ -8,24 +8,54 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PremiumProvider } from "@/contexts/PremiumContext";
+import { UserProvider, useUser } from "@/contexts/UserContext";
+import { SplashLoader } from "@/components/SplashLoader";
+import { AccountSetup } from "@/components/AccountSetup";
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
+
+type AppState = "splash" | "onboarding" | "ready";
 
 function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: "Back" }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
     </Stack>
+  );
+}
+
+function AppLaunchController({ children }: { children: React.ReactNode }) {
+  const { hasOnboarded, isLoading } = useUser();
+  const [appState, setAppState] = useState<AppState>("splash");
+
+  const handleSplashDone = useCallback(() => {
+    if (isLoading) return;
+    setAppState(hasOnboarded ? "ready" : "onboarding");
+  }, [hasOnboarded, isLoading]);
+
+  const handleOnboardingDone = useCallback(() => {
+    setAppState("ready");
+  }, []);
+
+  return (
+    <>
+      {children}
+      {appState === "splash" && (
+        <SplashLoader onDone={handleSplashDone} />
+      )}
+      {appState === "onboarding" && (
+        <AccountSetup onComplete={handleOnboardingDone} />
+      )}
+    </>
   );
 }
 
@@ -49,13 +79,17 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <PremiumProvider>
-          <QueryClientProvider client={queryClient}>
-            <GestureHandlerRootView>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
-          </QueryClientProvider>
+          <UserProvider>
+            <QueryClientProvider client={queryClient}>
+              <GestureHandlerRootView>
+                <KeyboardProvider>
+                  <AppLaunchController>
+                    <RootLayoutNav />
+                  </AppLaunchController>
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </QueryClientProvider>
+          </UserProvider>
         </PremiumProvider>
       </ErrorBoundary>
     </SafeAreaProvider>
