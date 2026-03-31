@@ -34,6 +34,8 @@ function TabIcon({
   );
 }
 
+// Order: A&S Cards | Oracle Reading | Client Notes | Oracle Guide | Tarot
+
 function NativeTabLayout() {
   return (
     <NativeTabs>
@@ -43,19 +45,19 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="spread">
         <Icon sf={{ default: "shuffle", selected: "shuffle" }} />
-        <Label>Reading</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="tarot">
-        <Icon sf={{ default: "sparkles", selected: "sparkles" }} />
-        <Label>Tarot</Label>
+        <Label>Oracle Reading</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="notes">
         <Icon sf={{ default: "note.text", selected: "note.text" }} />
-        <Label>Notes</Label>
+        <Label>Client Notes</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="guide">
         <Icon sf={{ default: "book", selected: "book.fill" }} />
         <Label>Oracle Guide</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="tarot">
+        <Icon sf={{ default: "sparkles", selected: "sparkles" }} />
+        <Label>Tarot</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -113,7 +115,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="spread"
         options={{
-          title: "Reading",
+          title: "Oracle Reading",
           tabBarIcon: ({ color }) => (
             <TabIcon locked={!isPremium}>
               {isIOS ? (
@@ -126,24 +128,9 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
-        name="tarot"
-        options={{
-          title: "Tarot",
-          tabBarIcon: ({ color }) => (
-            <TabIcon locked={!isAdvanced}>
-              {isIOS ? (
-                <SymbolView name="sparkles" tintColor={color} size={22} />
-              ) : (
-                <Feather name="star" size={22} color={color} />
-              )}
-            </TabIcon>
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="notes"
         options={{
-          title: "Notes",
+          title: "Client Notes",
           tabBarIcon: ({ color }) => (
             <TabIcon locked={!isPremium}>
               {isIOS ? (
@@ -165,6 +152,21 @@ function ClassicTabLayout() {
                 <SymbolView name="book" tintColor={color} size={22} />
               ) : (
                 <Feather name="book-open" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="tarot"
+        options={{
+          title: "Tarot",
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={!isAdvanced}>
+              {isIOS ? (
+                <SymbolView name="sparkles" tintColor={color} size={22} />
+              ) : (
+                <Feather name="star" size={22} color={color} />
               )}
             </TabIcon>
           ),
