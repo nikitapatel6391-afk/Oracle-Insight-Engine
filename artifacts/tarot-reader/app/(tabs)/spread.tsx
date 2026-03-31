@@ -339,7 +339,7 @@ export default function SpreadScreen() {
   const [viewingReadingCard, setViewingReadingCard] = useState<CardReading | null>(null);
 
   const topPadding = Platform.OS === "web" ? 67 : 0;
-  const bottomPadding = Platform.OS === "web" ? 84 : 0;
+  const bottomPadding = Platform.OS === "web" ? 84 : insets.bottom + 60;
 
   const allFilled = slots.every((s) => s.card !== null);
   const hasAnyCard = slots.some((s) => s.card !== null);
@@ -431,7 +431,7 @@ export default function SpreadScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding + 20 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding + 40 }]}
       >
         {/* Spread selector */}
         <TouchableOpacity style={styles.spreadSelector} onPress={() => setShowSpreadPicker(true)}>
