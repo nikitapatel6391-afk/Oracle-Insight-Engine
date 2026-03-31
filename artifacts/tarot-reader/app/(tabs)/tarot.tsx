@@ -146,9 +146,10 @@ function CardPickerModal({ visible, onClose, onSelect, alreadyUsed }: CardPicker
         {/* Pending card preview */}
         {pendingCard && (
           <View style={cpStyles.preview}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, gap: 4 }}>
               <Text style={cpStyles.previewName}>{pendingCard.name}</Text>
               <Text style={cpStyles.previewKw}>{pendingCard.keywords.join("  ·  ")}</Text>
+              <Text style={cpStyles.previewImagery} numberOfLines={3}>{pendingCard.imagery}</Text>
             </View>
             <View style={cpStyles.orientationRow}>
               <TouchableOpacity
@@ -235,7 +236,8 @@ const cpStyles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 12,
   },
   previewName: { fontSize: 16, fontWeight: "600", color: Colors.white },
-  previewKw: { fontSize: 12, color: ADVANCED_PURPLE, marginTop: 3 },
+  previewKw: { fontSize: 12, color: ADVANCED_PURPLE },
+  previewImagery: { fontSize: 12, color: Colors.mutedText, lineHeight: 18, fontStyle: "italic" },
   orientationRow: { flexDirection: "row", gap: 6 },
   orientBtn: {
     paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10,
@@ -634,6 +636,7 @@ export default function TarotScreen() {
                   </View>
                   <Text style={styles.readingCardName}>{drawn.card.name}</Text>
                   <Text style={styles.readingCardKw}>{drawn.card.keywords.join("  ·  ")}</Text>
+                  <Text style={styles.readingImagery}>{drawn.card.imagery}</Text>
                   <Text style={styles.readingMeaning}>
                     {drawn.reversed ? drawn.card.reversed : drawn.card.upright}
                   </Text>
@@ -808,7 +811,11 @@ const styles = StyleSheet.create({
   readingSuitText: { fontSize: 11, fontWeight: "600" },
   readingCardName: { fontSize: 18, fontWeight: "700", color: Colors.white },
   readingCardKw: { fontSize: 12, color: ADVANCED_PURPLE },
-  readingMeaning: { fontSize: 14, color: Colors.offWhite, lineHeight: 22, marginTop: 2 },
+  readingImagery: {
+    fontSize: 13, color: Colors.mutedText, lineHeight: 20, fontStyle: "italic",
+    borderLeftWidth: 2, borderLeftColor: Colors.separator + "80", paddingLeft: 10, marginTop: 2,
+  },
+  readingMeaning: { fontSize: 14, color: Colors.offWhite, lineHeight: 22, marginTop: 6 },
 
   // Synthesis
   synthesisBox: {

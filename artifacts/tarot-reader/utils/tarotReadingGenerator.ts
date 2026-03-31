@@ -176,6 +176,7 @@ export function generateTarotClientReportHTML(
           <div class="position-label">${pos.label}</div>
           <div class="card-name">${drawn.card.name} <span class="orientation">${drawn.reversed ? "Reversed" : "Upright"}</span></div>
           <div class="keywords">${drawn.card.keywords.join("  ·  ")}</div>
+          <p class="imagery">${drawn.card.imagery}</p>
           <p class="meaning">${drawn.reversed ? drawn.card.reversed : drawn.card.upright}</p>
         </div>
       `;
@@ -210,7 +211,8 @@ export function generateTarotClientReportHTML(
   .position-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #f5c842; margin-bottom: 6px; }
   .card-name { font-size: 20px; color: #e8e0d5; margin-bottom: 6px; }
   .orientation { font-size: 13px; color: #7c6e8a; font-style: italic; }
-  .keywords { font-size: 12px; color: #8b6be8; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase; }
+  .keywords { font-size: 12px; color: #8b6be8; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+  .imagery { font-size: 13px; color: #6d5e8a; line-height: 1.7; font-style: italic; border-left: 2px solid #2a2048; padding-left: 12px; margin-bottom: 12px; }
   .meaning { font-size: 15px; color: #b8a9c9; line-height: 1.75; }
   .narrative { margin-top: 40px; border-top: 1px solid #2a2048; padding-top: 32px; }
   .narrative h2 { font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: #f5c842; margin-bottom: 20px; }
