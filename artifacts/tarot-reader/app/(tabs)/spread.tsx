@@ -39,6 +39,11 @@ interface FullReading {
   synthesis: string;
 }
 
+interface SpreadGroup {
+  label: string;
+  indices: number[];
+}
+
 const SPREADS = [
   {
     name: "Single Card",
@@ -175,14 +180,68 @@ function buildCardNarrative(slot: PositionSlot): string {
 
 function buildSynthesis(slots: PositionSlot[], spreadName: string): string {
   const filled = slots.filter((s) => s.card !== null);
+  const reversedCount = filled.filter((s) => s.isReversed).length;
+
+  if (spreadName === "Full Transformation") {
+    const currentArchetype = slots[0]?.card;
+    const motherShadow = slots[1]?.card;
+    const fatherShadow = slots[2]?.card;
+    const transformation = slots[7]?.card;
+    const potentialArchetype = slots[8]?.card;
+
+    const parts: string[] = [];
+
+    parts.push(
+      `This reading maps the living field of your ancestral lineage — the shadows passed down through six individuals across two generations, converging in you.`
+    );
+
+    if (currentArchetype && potentialArchetype) {
+      parts.push(
+        `You entered this reading as ${currentArchetype.name} — the role most active in how you have been showing up. The reading closes with ${potentialArchetype.name} as your potential: who you become when the shadows in this field are brought into conscious awareness rather than acted out unconsciously.`
+      );
+    }
+
+    if (motherShadow || fatherShadow) {
+      const parentShadows = [motherShadow, fatherShadow].filter(Boolean).map((c) => c!.name);
+      parts.push(
+        `The parental shadows — ${parentShadows.join(" and ")} — are the patterns you absorbed most directly, the ones that feel most personal, most familiar, most like "just the way things are." They are often the hardest to see clearly precisely because they are so close.`
+      );
+    }
+
+    const grandparentShadows = [slots[3], slots[4], slots[5], slots[6]]
+      .filter((s) => s?.card)
+      .map((s) => s!.card!.name);
+    if (grandparentShadows.length > 0) {
+      parts.push(
+        `Beneath those, the grandparental shadows — ${grandparentShadows.join(", ")} — reveal what your parents themselves inherited and were shaped by, before they could shape you. These are the roots beneath the roots. Recognising them does not require blame; it requires witness.`
+      );
+    }
+
+    if (transformation) {
+      parts.push(
+        `The Transformation card — ${transformation.name} — names the quality of change that is available to this entire lineage through you. It is not a task to complete but a direction to move toward: the way the healing wants to move.`
+      );
+    }
+
+    if (reversedCount > 0) {
+      parts.push(
+        `The reversed ${reversedCount === 1 ? "card" : "cards"} in this reading point to energy that is particularly entrenched, still operating below the surface — an invitation to bring even more compassionate attention to those specific threads.`
+      );
+    }
+
+    parts.push(
+      `The lineage does not end with what was inherited. It continues through what you choose to become conscious of. This reading is an act of that becoming.`
+    );
+
+    return parts.join("\n\n");
+  }
+
   const cardNames = filled.map((s) =>
     s.isReversed ? `${s.card!.name} (reversed)` : s.card!.name
   );
-
   const shadowCount = filled.filter((s) => s.card?.category === "shadow").length;
   const archetypeCount = filled.filter((s) => s.card?.category === "archetype").length;
   const transformCount = filled.filter((s) => s.card?.category === "transformation").length;
-  const reversedCount = filled.filter((s) => s.isReversed).length;
 
   const parts: string[] = [];
 
@@ -242,11 +301,6 @@ function generateReading(slots: PositionSlot[], spreadName: string): FullReading
   return { opening, cards, synthesis };
 }
 
-interface SpreadGroup {
-  label: string;
-  indices: number[];
-}
-
 type FilterMode = "all" | CardCategory;
 
 const FILTER_OPTIONS: { label: string; value: FilterMode; color?: string }[] = [
@@ -292,7 +346,12 @@ export default function SpreadScreen() {
 
   const filteredCards = useMemo(() => {
     let cards = allCards;
-    if (cardFilter !== "all") cards = cards.filter((c) => c.category === cardFilter);
+    const reqCat = pickingSlotIndex !== null ? slots[pickingSlotIndex]?.requiredCategory : undefined;
+    if (reqCat) {
+      cards = cards.filter((c) => c.category === reqCat);
+    } else if (cardFilter !== "all") {
+      cards = cards.filter((c) => c.category === cardFilter);
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       cards = cards.filter(
@@ -302,7 +361,7 @@ export default function SpreadScreen() {
       );
     }
     return cards;
-  }, [searchQuery, cardFilter]);
+  }, [searchQuery, cardFilter, pickingSlotIndex, slots]);
 
   const openCardPicker = useCallback((index: number) => {
     setPickingSlotIndex(index);
@@ -388,8 +447,22 @@ export default function SpreadScreen() {
         <View style={styles.slots}>
           {slots.map((slot, index) => {
             const catInfo = slot.card ? categoryInfo[slot.card.category] : null;
+            const reqCatInfo = slot.requiredCategory ? categoryInfo[slot.requiredCategory] : null;
+
+            // Group header for Full Transformation spread
+            const groups = selectedSpread.groups;
+            const groupForSlot = groups?.find((g) => g.indices[0] === index);
+
             return (
-              <View key={index} style={styles.slotWrapper}>
+              <React.Fragment key={index}>
+                {groupForSlot && (
+                  <View style={styles.groupHeader}>
+                    <View style={[styles.groupHeaderLine, { backgroundColor: Colors.separator }]} />
+                    <Text style={styles.groupHeaderLabel}>{groupForSlot.label}</Text>
+                    <View style={[styles.groupHeaderLine, { backgroundColor: Colors.separator }]} />
+                  </View>
+                )}
+              <View style={styles.slotWrapper}>
                 <Text style={styles.slotPositionLabel}>{slot.position}</Text>
 
                 {slot.card ? (
@@ -449,10 +522,20 @@ export default function SpreadScreen() {
                 ) : (
                   <TouchableOpacity style={styles.emptySlot} onPress={() => openCardPicker(index)} activeOpacity={0.7}>
                     <Feather name="plus-circle" size={20} color={Colors.gold + "90"} />
-                    <Text style={styles.emptySlotText}>Choose a card</Text>
+                    <View style={styles.emptySlotTextGroup}>
+                      <Text style={styles.emptySlotText}>Choose a card</Text>
+                      {reqCatInfo && (
+                        <View style={[styles.reqCatBadge, { backgroundColor: reqCatInfo.color + "20" }]}>
+                          <Text style={[styles.reqCatBadgeText, { color: reqCatInfo.color }]}>
+                            {slot.requiredCategory} card
+                          </Text>
+                        </View>
+                      )}
+                    </View>
                   </TouchableOpacity>
                 )}
               </View>
+              </React.Fragment>
             );
           })}
         </View>
@@ -528,11 +611,23 @@ export default function SpreadScreen() {
           {/* Fixed top section — header + search + filters */}
           <View style={styles.cardPickerTop}>
             <View style={styles.pickerHeader}>
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.pickerTitle}>Choose Card</Text>
                 {pickingSlotIndex !== null && (
                   <Text style={styles.pickerSubtitle}>for: {slots[pickingSlotIndex]?.position}</Text>
                 )}
+                {pickingSlotIndex !== null && slots[pickingSlotIndex]?.requiredCategory && (() => {
+                  const rc = slots[pickingSlotIndex]!.requiredCategory!;
+                  const rcInfo = categoryInfo[rc];
+                  return (
+                    <View style={[styles.pickerCatLock, { backgroundColor: rcInfo.color + "18", borderColor: rcInfo.color + "40" }]}>
+                      <Feather name="lock" size={11} color={rcInfo.color} />
+                      <Text style={[styles.pickerCatLockText, { color: rcInfo.color }]}>
+                        {rc.charAt(0).toUpperCase() + rc.slice(1)} cards only
+                      </Text>
+                    </View>
+                  );
+                })()}
               </View>
               <TouchableOpacity onPress={() => setPickingSlotIndex(null)}>
                 <Feather name="x" size={20} color={Colors.mutedText} />
@@ -808,6 +903,36 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   emptySlotText: { fontSize: 15, color: Colors.mutedText, fontWeight: "500" },
+  emptySlotTextGroup: { flex: 1, gap: 4 },
+  reqCatBadge: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  reqCatBadgeText: { fontSize: 11, fontWeight: "600", textTransform: "capitalize" },
+  groupHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 6,
+    marginBottom: 2,
+  },
+  groupHeaderLine: { flex: 1, height: 1 },
+  groupHeaderLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: Colors.gold,
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+  },
+  pickerCatLock: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    alignSelf: "flex-start",
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  pickerCatLockText: { fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
   filledSlot: {
     backgroundColor: Colors.cardBg,
     borderRadius: 14,
