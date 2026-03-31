@@ -115,7 +115,7 @@ export function SplashLoader({ onDone }: Props) {
       >
         <Text style={styles.appName}>Arcana</Text>
         <View style={styles.titleDivider} />
-        <Text style={styles.appSubtitle}>TAROT PRACTITIONER</Text>
+        <Text style={styles.appSubtitle}>SHADOW & ARCHETYPE ORACLE CARDS</Text>
       </Animated.View>
 
       {/* Tagline */}
