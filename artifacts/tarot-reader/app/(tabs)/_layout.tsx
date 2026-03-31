@@ -39,7 +39,7 @@ function NativeTabLayout() {
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "rectangle.on.rectangle", selected: "rectangle.on.rectangle.fill" }} />
-        <Label>Cards</Label>
+        <Label>A&S Cards</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="spread">
         <Icon sf={{ default: "shuffle", selected: "shuffle" }} />
@@ -98,7 +98,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Cards",
+          title: "A&S Cards",
           tabBarIcon: ({ color }) => (
             <TabIcon locked={false}>
               {isIOS ? (
