@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PremiumProvider } from "@/contexts/PremiumContext";
+import { AdvancedProvider } from "@/contexts/AdvancedContext";
 import { UserProvider, useUser } from "@/contexts/UserContext";
 import { SplashLoader } from "@/components/SplashLoader";
 import { AccountSetup } from "@/components/AccountSetup";
@@ -79,17 +80,19 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <PremiumProvider>
-          <UserProvider>
-            <QueryClientProvider client={queryClient}>
-              <GestureHandlerRootView>
-                <KeyboardProvider>
-                  <AppLaunchController>
-                    <RootLayoutNav />
-                  </AppLaunchController>
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </QueryClientProvider>
-          </UserProvider>
+          <AdvancedProvider>
+            <UserProvider>
+              <QueryClientProvider client={queryClient}>
+                <GestureHandlerRootView>
+                  <KeyboardProvider>
+                    <AppLaunchController>
+                      <RootLayoutNav />
+                    </AppLaunchController>
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </QueryClientProvider>
+            </UserProvider>
+          </AdvancedProvider>
         </PremiumProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

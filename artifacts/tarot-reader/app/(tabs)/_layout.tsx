@@ -9,6 +9,7 @@ import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 
 import Colors from "@/constants/colors";
 import { usePremium } from "@/contexts/PremiumContext";
+import { useAdvanced } from "@/contexts/AdvancedContext";
 
 function LockBadge() {
   return (
@@ -44,6 +45,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "shuffle", selected: "shuffle" }} />
         <Label>Reading</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="tarot">
+        <Icon sf={{ default: "sparkles", selected: "sparkles" }} />
+        <Label>Tarot</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="notes">
         <Icon sf={{ default: "note.text", selected: "note.text" }} />
         <Label>Notes</Label>
@@ -58,6 +63,7 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const { isPremium } = usePremium();
+  const { isAdvanced } = useAdvanced();
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
@@ -114,6 +120,21 @@ function ClassicTabLayout() {
                 <SymbolView name="shuffle" tintColor={color} size={22} />
               ) : (
                 <Feather name="shuffle" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="tarot"
+        options={{
+          title: "Tarot",
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={!isAdvanced}>
+              {isIOS ? (
+                <SymbolView name="sparkles" tintColor={color} size={22} />
+              ) : (
+                <Feather name="star" size={22} color={color} />
               )}
             </TabIcon>
           ),
