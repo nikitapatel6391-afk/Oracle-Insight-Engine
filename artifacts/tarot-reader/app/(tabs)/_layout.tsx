@@ -55,7 +55,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="guide">
         <Icon sf={{ default: "book", selected: "book.fill" }} />
-        <Label>Guide</Label>
+        <Label>Oracle Guide</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -158,7 +158,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="guide"
         options={{
-          title: "Guide",
+          title: "Oracle Guide",
           tabBarIcon: ({ color }) => (
             <TabIcon locked={false}>
               {isIOS ? (
