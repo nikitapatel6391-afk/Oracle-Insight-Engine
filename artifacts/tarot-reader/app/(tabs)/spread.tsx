@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { allCards, categoryInfo, TarotCard, CardCategory } from "@/data/cards";
 import { CardDetail } from "@/components/CardDetail";
+import { ClientReportModal } from "@/components/ClientReportModal";
 import { PremiumPaywall } from "@/components/PremiumPaywall";
 import { usePremium } from "@/contexts/PremiumContext";
 
@@ -337,6 +338,7 @@ export default function SpreadScreen() {
   // Full reading
   const [reading, setReading] = useState<FullReading | null>(null);
   const [viewingReadingCard, setViewingReadingCard] = useState<CardReading | null>(null);
+  const [showReportModal, setShowReportModal] = useState(false);
 
   const topPadding = Platform.OS === "web" ? 67 : 0;
   const bottomPadding = Platform.OS === "web" ? 84 : insets.bottom + 60;
@@ -809,7 +811,25 @@ export default function SpreadScreen() {
               <View style={styles.readingFooter}>
                 <Text style={styles.readingFooterOrnament}>☽ ◈ ☾</Text>
               </View>
+
+              {/* Export Report Button */}
+              <TouchableOpacity
+                style={styles.exportReportBtn}
+                onPress={() => setShowReportModal(true)}
+                activeOpacity={0.85}
+              >
+                <Feather name="file-text" size={16} color={Colors.gold} />
+                <Text style={styles.exportReportBtnText}>Export Client Report</Text>
+              </TouchableOpacity>
             </ScrollView>
+
+            {/* Client Report Modal overlaid on reading */}
+            <ClientReportModal
+              visible={showReportModal}
+              reading={reading}
+              spreadName={selectedSpread.name}
+              onClose={() => setShowReportModal(false)}
+            />
           </View>
         )}
       </Modal>
@@ -1197,6 +1217,24 @@ const styles = StyleSheet.create({
   synthesisText: { fontSize: 15, color: Colors.offWhite, lineHeight: 26 },
 
   readingFooter: { alignItems: "center", paddingVertical: 10 },
+  exportReportBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginHorizontal: 4,
+    marginBottom: 24,
+    paddingVertical: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: Colors.gold + "50",
+    backgroundColor: Colors.gold + "10",
+  },
+  exportReportBtnText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: Colors.gold,
+  },
   readingFooterOrnament: {
     fontSize: 16,
     color: Colors.gold + "60",
