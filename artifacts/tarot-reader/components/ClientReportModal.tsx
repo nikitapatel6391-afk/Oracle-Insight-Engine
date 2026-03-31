@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { saveReport } from "@/utils/reportsStorage";
 import {
   ActivityIndicator,
   Alert,
@@ -65,6 +66,17 @@ export function ClientReportModal({ visible, reading, spreadName, onClose }: Pro
     try {
       const html = generateClientReportHTML(reading, spreadName, clientName.trim(), clientEmail.trim());
 
+      const now = Date.now();
+      const reportRecord = {
+        id: now.toString() + Math.random().toString(36).slice(2, 7),
+        clientName: clientName.trim(),
+        clientEmail: clientEmail.trim(),
+        spreadName,
+        date: new Date(now).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+        createdAt: now,
+        html,
+      };
+
       if (Platform.OS === "web") {
         const blob = new Blob([html], { type: "text/html" });
         const url = URL.createObjectURL(blob);
@@ -75,6 +87,7 @@ export function ClientReportModal({ visible, reading, spreadName, onClose }: Pro
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        await saveReport(reportRecord);
         setDone(true);
       } else {
         const { uri } = await Print.printToFileAsync({ html, base64: false });
@@ -88,6 +101,7 @@ export function ClientReportModal({ visible, reading, spreadName, onClose }: Pro
         } else {
           Alert.alert("PDF saved", `Report saved to: ${uri}`);
         }
+        await saveReport(reportRecord);
         setDone(true);
       }
     } catch (err) {
