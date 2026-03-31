@@ -417,14 +417,32 @@ export default function TarotScreen() {
   const [generating, setGenerating] = useState(false);
   const [showReport, setShowReport] = useState(false);
 
+  // Derive spread from selection (safe before early return — not a hook)
+  const spread = selectedSpread ? SPREADS[selectedSpread] : null;
+
+  // useMemo MUST be called before any early return to respect Rules of Hooks
+  const groupedPositions = useMemo(() => {
+    if (!spread) return [];
+    const groups: Array<{ label: string | undefined; indices: number[] }> = [];
+    spread.positions.forEach((pos, i) => {
+      const last = groups[groups.length - 1];
+      if (last && last.label === pos.groupLabel) {
+        last.indices.push(i);
+      } else {
+        groups.push({ label: pos.groupLabel, indices: [i] });
+      }
+    });
+    return groups;
+  }, [spread]);
+
   const topPadding = Platform.OS === "web" ? 67 : 0;
   const bottomPadding = Platform.OS === "web" ? 84 : insets.bottom + 60;
 
+  // Early return AFTER all hooks
   if (!isAdvanced) {
     return <AdvancedPaywall />;
   }
 
-  const spread = selectedSpread ? SPREADS[selectedSpread] : null;
   const usedIds = new Set(drawnCards.filter(Boolean).map((d) => d!.card.id));
   const allFilled = spread && drawnCards.length === spread.positions.length && drawnCards.every(Boolean);
 
@@ -462,21 +480,6 @@ export default function TarotScreen() {
     setNarrative(result);
     setGenerating(false);
   };
-
-  // Group positions by groupLabel
-  const groupedPositions = useMemo(() => {
-    if (!spread) return [];
-    const groups: Array<{ label: string | undefined; indices: number[] }> = [];
-    spread.positions.forEach((pos, i) => {
-      const last = groups[groups.length - 1];
-      if (last && last.label === pos.groupLabel) {
-        last.indices.push(i);
-      } else {
-        groups.push({ label: pos.groupLabel, indices: [i] });
-      }
-    });
-    return groups;
-  }, [spread]);
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
