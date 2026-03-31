@@ -207,7 +207,7 @@ export default function NotesScreen() {
     <View style={[styles.container, { paddingTop: topPadding }]}>
       {/* Header */}
       <View style={[styles.topBar, { paddingTop: Platform.OS === "web" ? 0 : insets.top + 12 }]}>
-        <Text style={styles.title}>Notes</Text>
+        <Text style={styles.title}>Client Notes & Reports</Text>
         <Text style={styles.subtitle}>Session notes & client reports</Text>
 
         {/* Segment control */}

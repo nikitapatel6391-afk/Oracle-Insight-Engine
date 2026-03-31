@@ -66,7 +66,7 @@ export default function CardsScreen() {
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
       <View style={[styles.topBar, { paddingTop: Platform.OS === "web" ? 0 : insets.top + 12 }]}>
-        <Text style={styles.title}>Tarot Cards</Text>
+        <Text style={styles.title}>Archetype & Shadow Cards</Text>
         <Text style={styles.subtitle}>100 Cards · Shadow · Archetype · Transformation</Text>
       </View>
 

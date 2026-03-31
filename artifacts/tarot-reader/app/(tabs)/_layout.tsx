@@ -45,7 +45,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="spread">
         <Icon sf={{ default: "shuffle", selected: "shuffle" }} />
-        <Label>Oracle Reading</Label>
+        <Label>A&S Reading</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="notes">
         <Icon sf={{ default: "note.text", selected: "note.text" }} />
@@ -53,7 +53,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="guide">
         <Icon sf={{ default: "book", selected: "book.fill" }} />
-        <Label>Oracle Guide</Label>
+        <Label>A&S Guide</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="tarot">
         <Icon sf={{ default: "sparkles", selected: "sparkles" }} />
@@ -115,7 +115,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="spread"
         options={{
-          title: "Oracle Reading",
+          title: "A&S Reading",
           tabBarIcon: ({ color }) => (
             <TabIcon locked={!isPremium}>
               {isIOS ? (
@@ -145,7 +145,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="guide"
         options={{
-          title: "Oracle Guide",
+          title: "A&S Guide",
           tabBarIcon: ({ color }) => (
             <TabIcon locked={false}>
               {isIOS ? (

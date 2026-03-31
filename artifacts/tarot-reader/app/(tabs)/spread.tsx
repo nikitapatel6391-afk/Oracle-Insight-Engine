@@ -419,7 +419,7 @@ export default function SpreadScreen() {
       <View style={[styles.topBar, { paddingTop: Platform.OS === "web" ? 0 : insets.top + 12 }]}>
         <View style={styles.topBarRow}>
           <View>
-            <Text style={styles.title}>Reading</Text>
+            <Text style={styles.title}>A&S Reading</Text>
             <Text style={styles.subtitle}>Choose cards for each position</Text>
           </View>
           {hasAnyCard && (

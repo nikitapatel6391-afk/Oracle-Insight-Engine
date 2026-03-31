@@ -177,8 +177,8 @@ export default function GuideScreen() {
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
       <View style={[styles.topBar, { paddingTop: Platform.OS === "web" ? 0 : insets.top + 12 }]}>
-        <Text style={styles.title}>Guidebook</Text>
-        <Text style={styles.subtitle}>Quick reference for client sessions</Text>
+        <Text style={styles.title}>A&S Guide</Text>
+        <Text style={styles.subtitle}>Archetype & Shadow Oracle Cards quick reference</Text>
       </View>
 
       <ScrollView
