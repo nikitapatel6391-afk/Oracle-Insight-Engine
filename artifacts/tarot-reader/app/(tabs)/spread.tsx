@@ -23,6 +23,7 @@ interface PositionSlot {
   position: string;
   card: TarotCard | null;
   isReversed: boolean;
+  requiredCategory?: CardCategory;
 }
 
 interface CardReading {
@@ -43,26 +44,68 @@ const SPREADS = [
     name: "Single Card",
     description: "One card for clarity or daily guidance",
     positions: ["Card of Focus"],
+    positionCategories: undefined as CardCategory[] | undefined,
+    groups: undefined as SpreadGroup[] | undefined,
   },
   {
     name: "Past · Present · Future",
     description: "The classic three-card spread",
     positions: ["Past", "Present", "Future"],
+    positionCategories: undefined as CardCategory[] | undefined,
+    groups: undefined as SpreadGroup[] | undefined,
   },
   {
     name: "Situation · Action · Outcome",
     description: "Practical guidance for a decision",
     positions: ["Situation", "Recommended Action", "Likely Outcome"],
+    positionCategories: undefined as CardCategory[] | undefined,
+    groups: undefined as SpreadGroup[] | undefined,
   },
   {
     name: "Shadow Work",
     description: "Explore shadow, archetype, and transformation",
     positions: ["Current Shadow", "Active Archetype", "Transformation Needed"],
+    positionCategories: undefined as CardCategory[] | undefined,
+    groups: undefined as SpreadGroup[] | undefined,
   },
   {
     name: "Celtic Cross",
     description: "Deep 6-card reading",
     positions: ["Present", "Challenge", "Past", "Future", "Root Cause", "Outcome"],
+    positionCategories: undefined as CardCategory[] | undefined,
+    groups: undefined as SpreadGroup[] | undefined,
+  },
+  {
+    name: "Full Transformation",
+    description: "9-card ancestral lineage reading — archetype, inherited shadows & your potential",
+    positions: [
+      "Your Current Archetype",
+      "Shadow from Your Mother",
+      "Shadow from Your Father",
+      "Mother's Shadow from Her Mother",
+      "Mother's Shadow from Her Father",
+      "Father's Shadow from His Mother",
+      "Father's Shadow from His Father",
+      "Transformation Called For",
+      "Your Potential Archetype",
+    ],
+    positionCategories: [
+      "archetype",
+      "shadow",
+      "shadow",
+      "shadow",
+      "shadow",
+      "shadow",
+      "shadow",
+      "transformation",
+      "archetype",
+    ] as CardCategory[],
+    groups: [
+      { label: "You", indices: [0] },
+      { label: "Your Parents' Shadows", indices: [1, 2] },
+      { label: "Your Grandparents' Shadows", indices: [3, 4, 5, 6] },
+      { label: "Transformation & Potential", indices: [7, 8] },
+    ] as SpreadGroup[],
   },
 ];
 
@@ -80,6 +123,15 @@ const POSITION_INTROS: Record<string, string> = {
   "Challenge": "The central challenge or what crosses this situation is",
   "Root Cause": "Beneath the surface, at the root of what is unfolding,",
   "Outcome": "Moving toward what is possible — the Outcome position holds",
+  "Your Current Archetype": "The role you are currently playing — the pattern most alive in how you move through the world right now — is held by",
+  "Shadow from Your Mother": "The shadow your mother carried and passed into the family field — the wound or pattern that came through her — is named by",
+  "Shadow from Your Father": "The shadow your father carried and passed into the family field — the wound or pattern that came through him — is named by",
+  "Mother's Shadow from Her Mother": "The shadow your maternal grandmother held — what your mother inherited from her own mother — and which still moves through the line, is",
+  "Mother's Shadow from Her Father": "The shadow your maternal grandfather held — what your mother inherited from her own father — and which still moves through the line, is",
+  "Father's Shadow from His Mother": "The shadow your paternal grandmother held — what your father inherited from his mother — and which still moves through the line, is",
+  "Father's Shadow from His Father": "The shadow your paternal grandfather held — what your father inherited from his father — and which still moves through the line, is",
+  "Transformation Called For": "The transformation this entire lineage has been moving toward — the quality of change that is available to you now — is named by",
+  "Your Potential Archetype": "Who you are capable of becoming when these shadows are met with awareness — your potential archetype — is held by",
 };
 
 function getPositionIntro(position: string): string {
@@ -190,6 +242,11 @@ function generateReading(slots: PositionSlot[], spreadName: string): FullReading
   return { opening, cards, synthesis };
 }
 
+interface SpreadGroup {
+  label: string;
+  indices: number[];
+}
+
 type FilterMode = "all" | CardCategory;
 
 const FILTER_OPTIONS: { label: string; value: FilterMode; color?: string }[] = [
@@ -199,15 +256,20 @@ const FILTER_OPTIONS: { label: string; value: FilterMode; color?: string }[] = [
   { label: "Transform", value: "transformation", color: Colors.transformGold },
 ];
 
-function makeSlots(positions: string[]): PositionSlot[] {
-  return positions.map((p) => ({ position: p, card: null, isReversed: false }));
+function makeSlots(spread: typeof SPREADS[0]): PositionSlot[] {
+  return spread.positions.map((p, i) => ({
+    position: p,
+    card: null,
+    isReversed: false,
+    requiredCategory: spread.positionCategories?.[i],
+  }));
 }
 
 export default function SpreadScreen() {
   const { isPremium } = usePremium();
   const insets = useSafeAreaInsets();
   const [selectedSpread, setSelectedSpread] = useState(SPREADS[0]);
-  const [slots, setSlots] = useState<PositionSlot[]>(makeSlots(SPREADS[0].positions));
+  const [slots, setSlots] = useState<PositionSlot[]>(makeSlots(SPREADS[0]));
   const [showSpreadPicker, setShowSpreadPicker] = useState(false);
 
   // Card picker
@@ -245,8 +307,9 @@ export default function SpreadScreen() {
   const openCardPicker = useCallback((index: number) => {
     setPickingSlotIndex(index);
     setSearchQuery("");
-    setCardFilter("all");
-  }, []);
+    const req = slots[index]?.requiredCategory;
+    setCardFilter(req ?? "all");
+  }, [slots]);
 
   const selectCard = useCallback(
     (card: TarotCard) => {
@@ -270,7 +333,7 @@ export default function SpreadScreen() {
 
   const clearAll = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setSlots(makeSlots(selectedSpread.positions));
+    setSlots(makeSlots(selectedSpread));
     setReading(null);
   }, [selectedSpread]);
 
@@ -434,7 +497,7 @@ export default function SpreadScreen() {
                 style={[styles.spreadOption, selectedSpread.name === item.name && styles.spreadOptionSelected]}
                 onPress={() => {
                   setSelectedSpread(item);
-                  setSlots(makeSlots(item.positions));
+                  setSlots(makeSlots(item));
                   setReading(null);
                   setShowSpreadPicker(false);
                 }}
