@@ -25,6 +25,94 @@ function narrativeToHTML(text: string): string {
     .join("");
 }
 
+function esc(text: string): string {
+  return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function buildCardFullMeaningHTML(card: { name: string; keywords: string[]; upright: string; reversed: string; description: string }, isReversed: boolean): string {
+  return `
+    <div class="card-meaning-section">
+      <div class="card-keywords">
+        <span class="meaning-label">Keywords</span>
+        ${card.keywords.map((k) => `<span class="keyword-pill">${esc(k)}</span>`).join("")}
+      </div>
+      <div class="meaning-block upright-block">
+        <div class="meaning-label">Upright Meaning</div>
+        <p>${esc(card.upright)}</p>
+      </div>
+      <div class="meaning-block reversed-block${isReversed ? " active-orientation" : ""}">
+        <div class="meaning-label">Reversed Meaning${isReversed ? ' <span class="orientation-tag">— this card appears reversed</span>' : ""}</div>
+        <p>${esc(card.reversed)}</p>
+      </div>
+      <div class="meaning-block description-block">
+        <div class="meaning-label">Full Description</div>
+        <p>${esc(card.description)}</p>
+      </div>
+    </div>
+  `;
+}
+
+const sharedCardMeaningStyles = `
+  .card-meaning-section {
+    margin-top: 16px;
+    border-top: 1px solid #e0d6c2;
+    padding-top: 16px;
+  }
+  .card-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .keyword-pill {
+    display: inline-block;
+    background: #f0ece2;
+    border: 1px solid #d8cead;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: #7a6a44;
+    letter-spacing: 0.3px;
+  }
+  .meaning-block {
+    margin-bottom: 14px;
+  }
+  .meaning-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: #aaa;
+    margin-bottom: 5px;
+    display: block;
+  }
+  .upright-block p { color: #333; }
+  .reversed-block p { color: #555; }
+  .reversed-block.active-orientation { 
+    background: #fdf5f9; 
+    border-left: 3px solid #a05c7b; 
+    padding: 10px 14px; 
+    border-radius: 4px; 
+  }
+  .reversed-block.active-orientation p { color: #a05c7b; }
+  .orientation-tag { 
+    font-size: 10px; 
+    font-weight: 400; 
+    color: #a05c7b; 
+    font-style: italic; 
+    text-transform: none; 
+    letter-spacing: 0; 
+  }
+  .description-block { 
+    background: #fafaf8; 
+    border-radius: 4px; 
+    padding: 12px 16px; 
+    border: 1px solid #e8e2d4; 
+  }
+  .description-block p { color: #444; font-style: italic; }
+`;
+
 function buildFullTransformationReport(
   reading: FullReading,
   clientName: string,
@@ -252,6 +340,8 @@ function buildFullTransformationReport(
 
   ul { padding-left: 24px; margin-bottom: 14px; }
   ul li { margin-bottom: 8px; color: #333; }
+
+  ${sharedCardMeaningStyles}
 </style>
 </head>
 <body>
@@ -279,8 +369,9 @@ function buildFullTransformationReport(
     <div class="card-label">Your Current Role</div>
     <div class="card-name">${currentArchetype.card.name}${currentArchetype.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
     <div class="card-block">
-      ${narrativeToHTML(currentArchetype.card.upright)}
+      ${narrativeToHTML(currentArchetype.isReversed ? currentArchetype.card.reversed : currentArchetype.card.upright)}
     </div>
+    ${buildCardFullMeaningHTML(currentArchetype.card, currentArchetype.isReversed)}
   </div>
   ` : ""}
 
@@ -297,8 +388,9 @@ function buildFullTransformationReport(
     <div class="card-label">Shadow from Your Mother</div>
     <div class="card-name">${motherShadow.card.name}${motherShadow.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
     <div class="card-block">
-      ${narrativeToHTML(motherShadow.card.upright)}
+      ${narrativeToHTML(motherShadow.isReversed ? motherShadow.card.reversed : motherShadow.card.upright)}
     </div>
+    ${buildCardFullMeaningHTML(motherShadow.card, motherShadow.isReversed)}
   </div>
   ` : ""}
 
@@ -307,8 +399,9 @@ function buildFullTransformationReport(
     <div class="card-label">Shadow from Your Father</div>
     <div class="card-name">${fatherShadow.card.name}${fatherShadow.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
     <div class="card-block">
-      ${narrativeToHTML(fatherShadow.card.upright)}
+      ${narrativeToHTML(fatherShadow.isReversed ? fatherShadow.card.reversed : fatherShadow.card.upright)}
     </div>
+    ${buildCardFullMeaningHTML(fatherShadow.card, fatherShadow.isReversed)}
   </div>
   ` : ""}
   ` : ""}
@@ -324,16 +417,16 @@ function buildFullTransformationReport(
   ${(mumMum || mumDad) ? `
   <div class="lineage-block">
     <div class="lineage-title">Mother's Lineage</div>
-    ${mumMum ? `<h3>Her Mother: ${mumMum.card.name}${mumMum.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(mumMum.card.upright)}` : ""}
-    ${mumDad ? `<h3>Her Father: ${mumDad.card.name}${mumDad.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(mumDad.card.upright)}` : ""}
+    ${mumMum ? `<h3>Her Mother: ${mumMum.card.name}${mumMum.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(mumMum.isReversed ? mumMum.card.reversed : mumMum.card.upright)}${buildCardFullMeaningHTML(mumMum.card, mumMum.isReversed)}` : ""}
+    ${mumDad ? `<h3>Her Father: ${mumDad.card.name}${mumDad.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(mumDad.isReversed ? mumDad.card.reversed : mumDad.card.upright)}${buildCardFullMeaningHTML(mumDad.card, mumDad.isReversed)}` : ""}
   </div>
   ` : ""}
 
   ${(dadMum || dadDad) ? `
   <div class="lineage-block">
     <div class="lineage-title">Father's Lineage</div>
-    ${dadMum ? `<h3>His Mother: ${dadMum.card.name}${dadMum.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(dadMum.card.upright)}` : ""}
-    ${dadDad ? `<h3>His Father: ${dadDad.card.name}${dadDad.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(dadDad.card.upright)}` : ""}
+    ${dadMum ? `<h3>His Mother: ${dadMum.card.name}${dadMum.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(dadMum.isReversed ? dadMum.card.reversed : dadMum.card.upright)}${buildCardFullMeaningHTML(dadMum.card, dadMum.isReversed)}` : ""}
+    ${dadDad ? `<h3>His Father: ${dadDad.card.name}${dadDad.isReversed ? " (reversed)" : ""}</h3>${narrativeToHTML(dadDad.isReversed ? dadDad.card.reversed : dadDad.card.upright)}${buildCardFullMeaningHTML(dadDad.card, dadDad.isReversed)}` : ""}
   </div>
   ` : ""}
   ` : ""}
@@ -350,8 +443,9 @@ function buildFullTransformationReport(
     <div class="card-label">Transformation Called For</div>
     <div class="card-name">${transformation.card.name}${transformation.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
     <div class="card-block">
-      ${narrativeToHTML(transformation.card.upright)}
+      ${narrativeToHTML(transformation.isReversed ? transformation.card.reversed : transformation.card.upright)}
     </div>
+    ${buildCardFullMeaningHTML(transformation.card, transformation.isReversed)}
   </div>
   ` : ""}
 
@@ -360,8 +454,9 @@ function buildFullTransformationReport(
     <div class="card-label">Your Potential Archetype</div>
     <div class="card-name">${potentialArchetype.card.name}${potentialArchetype.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
     <div class="card-block">
-      ${narrativeToHTML(potentialArchetype.card.upright)}
+      ${narrativeToHTML(potentialArchetype.isReversed ? potentialArchetype.card.reversed : potentialArchetype.card.upright)}
     </div>
+    ${buildCardFullMeaningHTML(potentialArchetype.card, potentialArchetype.isReversed)}
   </div>
   ` : ""}
   ` : ""}
@@ -485,6 +580,8 @@ function buildGenericReport(
 
   .footer { text-align: center; margin-top: 60px; padding-top: 24px; border-top: 1px solid #e0d6c2; color: #888; font-size: 12px; font-style: italic; }
   .divider { text-align: center; color: #c9a84c; font-size: 18px; letter-spacing: 6px; margin: 32px 0; }
+
+  ${sharedCardMeaningStyles}
 </style>
 </head>
 <body>
@@ -514,6 +611,7 @@ function buildGenericReport(
     <div class="card-block">
       ${narrativeToHTML(cr.narrative)}
     </div>
+    ${buildCardFullMeaningHTML(cr.card, cr.isReversed)}
   </div>`;
   }).join("")}
 

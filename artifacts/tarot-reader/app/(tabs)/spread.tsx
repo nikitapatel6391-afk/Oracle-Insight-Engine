@@ -733,7 +733,13 @@ export default function SpreadScreen() {
         visible={!!reading}
         animationType="slide"
         presentationStyle="pageSheet"
-        onRequestClose={() => setReading(null)}
+        onRequestClose={() => {
+          if (viewingReadingCard) {
+            setViewingReadingCard(null);
+          } else {
+            setReading(null);
+          }
+        }}
       >
         {reading && (
           <View style={styles.readingModal}>
@@ -788,8 +794,8 @@ export default function SpreadScreen() {
                         style={styles.cardReadingDetailBtn}
                         onPress={() => setViewingReadingCard(cr)}
                       >
-                        <Feather name="eye" size={14} color={Colors.mutedText} />
-                        <Text style={styles.cardReadingDetailBtnText}>Full card</Text>
+                        <Feather name="maximize-2" size={14} color={Colors.mutedText} />
+                        <Text style={styles.cardReadingDetailBtnText}>Full view</Text>
                       </TouchableOpacity>
                     </View>
 
@@ -830,19 +836,17 @@ export default function SpreadScreen() {
               spreadName={selectedSpread.name}
               onClose={() => setShowReportModal(false)}
             />
-          </View>
-        )}
-      </Modal>
 
-      {/* ── READING CARD DETAIL MODAL (nested) ── */}
-      <Modal
-        visible={!!viewingReadingCard}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setViewingReadingCard(null)}
-      >
-        {viewingReadingCard && (
-          <CardDetail card={viewingReadingCard.card} onClose={() => setViewingReadingCard(null)} />
+            {/* Full card detail overlay — rendered inside reading modal so it works on web */}
+            {viewingReadingCard && (
+              <View style={styles.cardDetailOverlay}>
+                <CardDetail
+                  card={viewingReadingCard.card}
+                  onClose={() => setViewingReadingCard(null)}
+                />
+              </View>
+            )}
+          </View>
         )}
       </Modal>
     </View>
@@ -1240,5 +1244,13 @@ const styles = StyleSheet.create({
     color: Colors.gold + "60",
     letterSpacing: 4,
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  cardDetailOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: Colors.deepIndigo,
   },
 });
