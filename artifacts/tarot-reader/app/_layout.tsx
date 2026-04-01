@@ -47,6 +47,13 @@ function AppLaunchController({ children }: { children: React.ReactNode }) {
     setAppState("ready");
   }, []);
 
+  // If the user resets their account while in "ready" state, show onboarding again
+  useEffect(() => {
+    if (appState === "ready" && !hasOnboarded && !isLoading) {
+      setAppState("onboarding");
+    }
+  }, [hasOnboarded, isLoading, appState]);
+
   return (
     <>
       {children}

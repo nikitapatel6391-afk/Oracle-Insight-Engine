@@ -18,6 +18,7 @@ interface UserContextType {
   isLoading: boolean;
   saveProfile: (profile: UserProfile) => Promise<void>;
   updateProfile: (partial: Partial<UserProfile>) => Promise<void>;
+  resetProfile: () => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType>({
@@ -26,6 +27,7 @@ const UserContext = createContext<UserContextType>({
   isLoading: true,
   saveProfile: async () => {},
   updateProfile: async () => {},
+  resetProfile: async () => {},
 });
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
@@ -65,8 +67,17 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const resetProfile = useCallback(async () => {
+    await Promise.all([
+      AsyncStorage.removeItem(USER_KEY),
+      AsyncStorage.removeItem(ONBOARDED_KEY),
+    ]);
+    setUser(null);
+    setHasOnboarded(false);
+  }, []);
+
   return (
-    <UserContext.Provider value={{ user, hasOnboarded, isLoading, saveProfile, updateProfile }}>
+    <UserContext.Provider value={{ user, hasOnboarded, isLoading, saveProfile, updateProfile, resetProfile }}>
       {children}
     </UserContext.Provider>
   );

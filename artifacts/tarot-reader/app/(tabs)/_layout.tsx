@@ -59,6 +59,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "sparkles", selected: "sparkles" }} />
         <Label>Tarot</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="account">
+        <Icon sf={{ default: "person.circle", selected: "person.circle.fill" }} />
+        <Label>Account</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -167,6 +171,21 @@ function ClassicTabLayout() {
                 <SymbolView name="sparkles" tintColor={color} size={22} />
               ) : (
                 <Feather name="star" size={22} color={color} />
+              )}
+            </TabIcon>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: "Account",
+          tabBarIcon: ({ color }) => (
+            <TabIcon locked={false}>
+              {isIOS ? (
+                <SymbolView name="person.circle" tintColor={color} size={22} />
+              ) : (
+                <Feather name="user" size={22} color={color} />
               )}
             </TabIcon>
           ),
