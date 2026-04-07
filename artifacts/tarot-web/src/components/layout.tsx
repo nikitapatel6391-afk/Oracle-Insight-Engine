@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Library, Sparkles, User, Menu } from "lucide-react";
+import { Library, Sparkles, User, Menu, TreePine, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
@@ -10,6 +10,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const navItems = [
     { href: "/", label: "Card Library", icon: Library },
     { href: "/reading", label: "Spread Reading", icon: Sparkles },
+    { href: "/transformation", label: "Transformation", icon: TreePine },
+    { href: "/tarot", label: "Classic Tarot", icon: Wand2 },
     { href: "/account", label: "Profile", icon: User },
   ];
 

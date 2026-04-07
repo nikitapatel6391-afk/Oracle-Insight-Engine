@@ -8,6 +8,8 @@ import { Layout } from "@/components/layout";
 import Home from "@/pages/home";
 import Reading from "@/pages/reading";
 import Account from "@/pages/account";
+import Transformation from "@/pages/transformation";
+import Tarot from "@/pages/tarot";
 
 const queryClient = new QueryClient();
 
@@ -17,6 +19,8 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/reading" component={Reading} />
+        <Route path="/transformation" component={Transformation} />
+        <Route path="/tarot" component={Tarot} />
         <Route path="/account" component={Account} />
         <Route component={NotFound} />
       </Switch>
