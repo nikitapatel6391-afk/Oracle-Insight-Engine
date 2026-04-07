@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/tarot-web/"
+title = "Tarot Card Reader Web"
+version = "1.0.0"
+id = "artifacts/tarot-web"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/tarot-web/" ]
+localPort = 23038
+
+[services.development]
+run = "pnpm --filter @workspace/tarot-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tarot-web", "run", "build" ]
+publicDir = "artifacts/tarot-web/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23038"
+BASE_PATH = "/tarot-web/"
