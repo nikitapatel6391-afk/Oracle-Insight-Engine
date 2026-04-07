@@ -1,10 +1,10 @@
-import React from "react";
+import { type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Library, Sparkles, User, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   const navItems = [
