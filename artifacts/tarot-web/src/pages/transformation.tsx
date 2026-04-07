@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Download, RefreshCw, Search, RotateCcw, ChevronDown, ChevronUp, Eye } from "lucide-react";
+import { Sparkles, Download, RefreshCw, Search, RotateCcw, ChevronDown, ChevronUp, Eye, FileText } from "lucide-react";
 import { shadowCards, archetypeCards, transformationCards, TarotCard, categoryInfo } from "@/data/cards";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { generateClientReportHTML, openReportForPrint, FullReading, CardReading } from "@/utils/reportGenerator";
+import { usePremium } from "@/contexts/PremiumContext";
+import { PremiumPaywall } from "@/components/PremiumPaywall";
+import { ClientReportModal } from "@/components/ClientReportModal";
 
 interface PositionDef {
   label: string;
@@ -65,6 +68,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function Transformation() {
+  const { isPremium, isLoading } = usePremium();
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [mode, setMode] = useState<"draw" | "choose">("draw");
@@ -78,6 +82,7 @@ export default function Transformation() {
 
   const [detailCard, setDetailCard] = useState<{ placed: PlacedCard; posLabel: string } | null>(null);
   const [readingOpen, setReadingOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   const allPlaced = placed.every((p) => p !== null);
 
@@ -172,6 +177,42 @@ export default function Transformation() {
 
   const filledCount = placed.filter(Boolean).length;
 
+  // Build reading object for report modal
+  const currentReading: FullReading | null = allPlaced
+    ? {
+        opening: "This reading maps the shadow patterns inherited through the family system and the path to integration.",
+        cards: POSITIONS.map((pos, i) => ({
+          position: pos.label,
+          card: placed[i]!.card,
+          isReversed: placed[i]!.isReversed,
+          narrative: placed[i]!.isReversed ? placed[i]!.card.reversed : placed[i]!.card.upright,
+        })),
+        synthesis: synthesis || buildSynthesis(POSITIONS, placed),
+      }
+    : null;
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show paywall if not premium
+  if (!isPremium) {
+    return (
+      <PremiumPaywall
+        featureName="Full Transformation Reading"
+        featureDescription="Access the deep family-system reading that maps shadow patterns across three generations. Includes session notes, client reports, and full reading narratives."
+      />
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -254,6 +295,13 @@ export default function Transformation() {
               </Button>
               <Button variant="outline" onClick={downloadPDF} className="gap-2">
                 <Download className="w-4 h-4" /> Download PDF
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => setReportModalOpen(true)} 
+                className="gap-2 border-[hsl(var(--archetype-color))]/40 text-[hsl(var(--archetype-color))] hover:bg-[hsl(var(--archetype-color))]/10"
+              >
+                <FileText className="w-4 h-4" /> Client Report
               </Button>
             </>
           )}
@@ -573,10 +621,27 @@ export default function Transformation() {
               <Button onClick={downloadPDF} className="gap-2 flex-1">
                 <Download className="w-4 h-4" /> Download PDF Report
               </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => { setReadingOpen(false); setReportModalOpen(true); }} 
+                className="gap-2 flex-1"
+              >
+                <FileText className="w-4 h-4" /> Client Report
+              </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ─── Client Report Modal ─── */}
+      {currentReading && (
+        <ClientReportModal
+          open={reportModalOpen}
+          onOpenChange={setReportModalOpen}
+          reading={currentReading}
+          spreadName="Full Transformation"
+        />
+      )}
     </div>
   );
 }
