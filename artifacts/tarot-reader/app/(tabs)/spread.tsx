@@ -161,15 +161,41 @@ function buildCardNarrative(slot: PositionSlot): string {
   const { card, position, isReversed } = slot;
   if (!card) return "";
 
+  const isPotentialArchetype = position === "Your Potential Archetype";
+  const isCurrentArchetype = position === "Your Current Archetype";
   const intro = getPositionIntro(position);
-  const orientation = isReversed ? "reversed" : "upright";
-  const meaning = isReversed ? card.reversed : card.upright;
-  const catContext = getCategoryContext(card, position);
+
+  if (isCurrentArchetype) {
+    const lines = [
+      `${intro} we have ${card.name}${isReversed ? ", appearing reversed" : ""}.`,
+      "",
+      "This card reveals your current role in its shadow expression — the unconscious pattern most active in how you have been showing up. The shadow meaning below is the entry point into this reading. The upright potential follows as what becomes available when this shadow is brought into conscious awareness.",
+      "",
+      "Shadow Expression — Current Pattern:",
+      card.reversed,
+      "",
+      "Archetype Potential — Moving Toward:",
+      card.upright,
+      "",
+      card.advice,
+    ];
+    return lines.join("\n");
+  }
+
+  const meaning = isPotentialArchetype ? card.upright : (isReversed ? card.reversed : card.upright);
+  const catContext = isPotentialArchetype
+    ? "This is your Potential Archetype — the expression of who you are becoming as the inherited shadows are brought into conscious awareness. This card always points toward what is possible for you."
+    : getCategoryContext(card, position);
+
+  const reversedNote = isPotentialArchetype && isReversed
+    ? "\nThis card appeared reversed — which speaks not to a block, but to an unfolding. The full expression of this archetype is still emerging in you. The meaning below is your aspiration and growing edge."
+    : "";
 
   const lines = [
-    `${intro} we have ${card.name}${isReversed ? ", appearing reversed" : ""}.`,
+    `${intro} we have ${card.name}${(isReversed && !isPotentialArchetype) ? ", appearing reversed" : isPotentialArchetype && isReversed ? ", emerging" : ""}.`,
     "",
     catContext,
+    reversedNote,
     "",
     meaning,
     "",
@@ -198,7 +224,7 @@ function buildSynthesis(slots: PositionSlot[], spreadName: string): string {
 
     if (currentArchetype && potentialArchetype) {
       parts.push(
-        `You entered this reading as ${currentArchetype.name} — the role most active in how you have been showing up. The reading closes with ${potentialArchetype.name} as your potential: who you become when the shadows in this field are brought into conscious awareness rather than acted out unconsciously.`
+        `You entered this reading as ${currentArchetype.name} — and specifically, in its shadow expression: ${currentArchetype.reversed} This shadow pattern is the entry point into the lineage work below. The reading closes with ${potentialArchetype.name} as your potential: who you become when these shadows are brought into conscious awareness rather than acted out unconsciously.`
       );
     }
 
@@ -224,9 +250,12 @@ function buildSynthesis(slots: PositionSlot[], spreadName: string): string {
       );
     }
 
-    if (reversedCount > 0) {
+    const shadowReversedCount = filled.filter(
+      (s) => s.isReversed && s.position !== "Your Potential Archetype"
+    ).length;
+    if (shadowReversedCount > 0) {
       parts.push(
-        `The reversed ${reversedCount === 1 ? "card" : "cards"} in this reading point to energy that is particularly entrenched, still operating below the surface — an invitation to bring even more compassionate attention to those specific threads.`
+        `The reversed ${shadowReversedCount === 1 ? "card" : "cards"} in this reading point to energy that is particularly entrenched, still operating below the surface — an invitation to bring even more compassionate attention to those specific threads.`
       );
     }
 
@@ -769,8 +798,12 @@ export default function SpreadScreen() {
               {/* Card readings */}
               {reading.cards.map((cr, index) => {
                 const catInfo = categoryInfo[cr.card.category];
+                const isPotential = cr.position === "Your Potential Archetype";
+                const borderColor = isPotential ? "#2d9e8e" : catInfo.color;
+                const pillColor = isPotential ? "#2d9e8e" : catInfo.color;
+                const pillLabel = isPotential ? "Potential Archetype" : cr.card.category;
                 return (
-                  <View key={index} style={[styles.cardReadingBlock, { borderLeftColor: catInfo.color }]}>
+                  <View key={index} style={[styles.cardReadingBlock, { borderLeftColor: borderColor }]}>
                     {/* Card header */}
                     <View style={styles.cardReadingHeader}>
                       <View style={styles.cardReadingHeaderLeft}>
@@ -778,15 +811,22 @@ export default function SpreadScreen() {
                         <View style={styles.cardReadingNameRow}>
                           <Text style={styles.cardReadingName}>{cr.card.name}</Text>
                           {cr.isReversed && (
-                            <View style={styles.readingReversedBadge}>
-                              <Feather name="arrow-down" size={10} color={Colors.accentPink} />
-                              <Text style={styles.readingReversedText}>Reversed</Text>
-                            </View>
+                            isPotential ? (
+                              <View style={[styles.readingReversedBadge, { backgroundColor: "#c9a84c20" }]}>
+                                <Feather name="arrow-up" size={10} color="#c9a84c" />
+                                <Text style={[styles.readingReversedText, { color: "#c9a84c" }]}>Emerging</Text>
+                              </View>
+                            ) : (
+                              <View style={styles.readingReversedBadge}>
+                                <Feather name="arrow-down" size={10} color={Colors.accentPink} />
+                                <Text style={styles.readingReversedText}>Reversed</Text>
+                              </View>
+                            )
                           )}
                         </View>
-                        <View style={[styles.cardReadingCatPill, { backgroundColor: catInfo.color + "20" }]}>
-                          <Text style={[styles.cardReadingCatText, { color: catInfo.color }]}>
-                            {cr.card.category}
+                        <View style={[styles.cardReadingCatPill, { backgroundColor: pillColor + "20" }]}>
+                          <Text style={[styles.cardReadingCatText, { color: pillColor }]}>
+                            {pillLabel}
                           </Text>
                         </View>
                       </View>

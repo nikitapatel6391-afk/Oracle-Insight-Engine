@@ -55,7 +55,7 @@ function buildSynthesis(positions: PositionDef[], placed: (PlacedCard | null)[])
   const transform = get(7);
   const potential = get(8);
   if (!current || !momShadow || !dadShadow || !transform || !potential) return "";
-  return `This Full Transformation reading reveals the shadow inheritance carried through your family system and the path toward conscious integration.\n\nYou are currently showing up in the world as ${current.card.name} — ${current.isReversed ? current.card.reversed : current.card.upright} The energy of this archetype has been shaped significantly by what you absorbed from your parents.\n\nFrom your mother came the shadow of ${momShadow.card.name}, while from your father came the energy of ${dadShadow.card.name}. These are the patterns that feel most familiar, most unconscious — the ones that have been with you so long they feel like "just how things are."\n\nDipping deeper into the lineage, we see where these patterns originated and how they were passed down through the generations. Each generation has carried what it could not yet see.\n\nThe transformation being called for is ${transform.card.name}: ${transform.isReversed ? transform.card.reversed : transform.card.upright} This is not a small shift — it is the fundamental reorientation that this entire lineage has been moving toward.\n\nThe card of your Potential Archetype, ${potential.card.name}, offers a glimpse of who you can become when these shadows are met with awareness and compassion rather than judgment. ${potential.isReversed ? potential.card.reversed : potential.card.upright}\n\nThe lineage does not end with what was inherited. It continues through what you choose to become conscious of.`;
+  return `This Full Transformation reading reveals the shadow inheritance carried through your family system and the path toward conscious integration.\n\nYou are currently showing up in the world as ${current.card.name} — and specifically, in the shadow expression of this archetype: ${current.card.reversed} This shadow pattern is the entry point into everything that follows. The energy of this archetype has been shaped significantly by what you absorbed from your parents.\n\nFrom your mother came the shadow of ${momShadow.card.name}, while from your father came the energy of ${dadShadow.card.name}. These are the patterns that feel most familiar, most unconscious — the ones that have been with you so long they feel like "just how things are."\n\nDipping deeper into the lineage, we see where these patterns originated and how they were passed down through the generations. Each generation has carried what it could not yet see.\n\nThe transformation being called for is ${transform.card.name}: ${transform.isReversed ? transform.card.reversed : transform.card.upright} This is not a small shift — it is the fundamental reorientation that this entire lineage has been moving toward.\n\nThe card of your Potential Archetype, ${potential.card.name}, offers a glimpse of who you can become when these shadows are met with awareness and compassion rather than judgment. ${potential.card.upright}\n\nThe lineage does not end with what was inherited. It continues through what you choose to become conscious of.`;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -140,7 +140,9 @@ export default function Transformation() {
       position: pos.label,
       card: placed[i]!.card,
       isReversed: placed[i]!.isReversed,
-      narrative: placed[i]!.isReversed ? placed[i]!.card.reversed : placed[i]!.card.upright,
+      narrative: (pos.label === "Potential Archetype")
+        ? placed[i]!.card.upright
+        : (placed[i]!.isReversed ? placed[i]!.card.reversed : placed[i]!.card.upright),
     }));
     const reading: FullReading = {
       opening: "This reading maps the shadow patterns inherited through the family system and the path to integration.",
@@ -419,35 +421,79 @@ export default function Transformation() {
           <DialogContent className="max-w-lg bg-card border-border text-card-foreground max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <Badge
-                  variant="outline"
-                  style={{
-                    color: categoryInfo[detailCard.placed.card.category].color,
-                    borderColor: categoryInfo[detailCard.placed.card.category].color,
-                  }}
-                >
-                  {categoryInfo[detailCard.placed.card.category].label}
-                </Badge>
+                {detailCard.posLabel === "Potential Archetype" ? (
+                  <Badge variant="outline" style={{ color: "#2d9e8e", borderColor: "#2d9e8e" }}>
+                    Potential Archetype
+                  </Badge>
+                ) : (
+                  <Badge
+                    variant="outline"
+                    style={{
+                      color: categoryInfo[detailCard.placed.card.category].color,
+                      borderColor: categoryInfo[detailCard.placed.card.category].color,
+                    }}
+                  >
+                    {categoryInfo[detailCard.placed.card.category].label}
+                  </Badge>
+                )}
                 <span className="text-xs text-muted-foreground uppercase tracking-widest">{detailCard.posLabel}</span>
               </div>
               <DialogTitle className="text-2xl font-serif font-bold text-primary">
-                {detailCard.placed.card.name} {detailCard.placed.isReversed ? "(Reversed)" : ""}
+                {detailCard.placed.card.name}{" "}
+                {detailCard.placed.isReversed && (
+                  detailCard.posLabel === "Potential Archetype"
+                    ? <span className="text-lg font-normal" style={{ color: "#c9a84c" }}>(Emerging)</span>
+                    : <span className="text-lg font-normal text-destructive">(Reversed)</span>
+                )}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-2">
               <div className="flex flex-wrap gap-2">
                 {detailCard.placed.card.keywords.map((kw) => (
-                  <Badge key={kw} variant="secondary">{kw}</Badge>
+                  <Badge
+                    key={kw}
+                    variant="secondary"
+                    style={detailCard.posLabel === "Potential Archetype"
+                      ? { backgroundColor: "#e8f4f0", color: "#2d7a63" }
+                      : {}}
+                  >{kw}</Badge>
                 ))}
               </div>
-              <div className={`p-4 rounded-lg border ${detailCard.placed.isReversed ? "border-destructive/30 bg-destructive/10" : "border-primary/30 bg-primary/5"}`}>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                  {detailCard.placed.isReversed ? "Reversed Meaning" : "Upright Meaning"}
+              {detailCard.posLabel === "Potential Archetype" && detailCard.placed.isReversed && (
+                <p className="text-xs italic px-1" style={{ color: "#8a7040" }}>
+                  This card appeared reversed — which means the full expression of this archetype is still emerging in you. The meaning below is always your aspiration and growing edge.
                 </p>
-                <p className="text-sm text-foreground/90">
-                  {detailCard.placed.isReversed ? detailCard.placed.card.reversed : detailCard.placed.card.upright}
+              )}
+              {detailCard.posLabel === "Current Archetype" && (
+                <p className="text-xs italic px-1" style={{ color: "#6a4a8a" }}>
+                  This card reveals your current role in its shadow expression — the pattern most active beneath the surface. The upright potential follows below as what is available when this shadow becomes conscious.
                 </p>
-              </div>
+              )}
+              {detailCard.posLabel === "Current Archetype" ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#8B6BE8" }}>Shadow Expression — Current Pattern</p>
+                    <div className="p-4 rounded-lg border" style={{ borderColor: "#8B6BE8", backgroundColor: "#f5f2fc" }}>
+                      <p className="text-sm" style={{ color: "#4a3060" }}>{detailCard.placed.card.reversed}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#4ECDC4" }}>Archetype Potential — Moving Toward</p>
+                    <div className="p-4 rounded-lg border border-emerald-300/50 bg-emerald-50/30 dark:bg-emerald-950/20">
+                      <p className="text-sm text-muted-foreground">{detailCard.placed.card.upright}</p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className={`p-4 rounded-lg border ${detailCard.posLabel === "Potential Archetype" ? "border-emerald-300/50 bg-emerald-50/30 dark:bg-emerald-950/20" : detailCard.placed.isReversed ? "border-destructive/30 bg-destructive/10" : "border-primary/30 bg-primary/5"}`}>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                    {detailCard.posLabel === "Potential Archetype" ? "Your Potential Expression" : detailCard.placed.isReversed ? "Reversed Meaning" : "Upright Meaning"}
+                  </p>
+                  <p className="text-sm text-foreground/90">
+                    {detailCard.posLabel === "Potential Archetype" ? detailCard.placed.card.upright : detailCard.placed.isReversed ? detailCard.placed.card.reversed : detailCard.placed.card.upright}
+                  </p>
+                </div>
+              )}
               <div className="bg-background/50 p-4 rounded-lg border border-border/50">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Description</p>
                 <p className="text-sm text-muted-foreground leading-relaxed">{detailCard.placed.card.description}</p>
@@ -536,22 +582,63 @@ export default function Transformation() {
             {POSITIONS.map((pos, i) => {
               const p = placed[i];
               if (!p) return null;
+              const isPotential = pos.label === "Potential Archetype";
+              const isCurrent = pos.label === "Current Archetype";
+              const borderColor = isPotential ? "#2d9e8e" : isCurrent ? "#8B6BE8" : CATEGORY_COLORS[pos.category];
+              const meaning = isPotential ? p.card.upright : (p.isReversed ? p.card.reversed : p.card.upright);
               return (
-                <div key={i} className="border-l-4 pl-4 space-y-2" style={{ borderColor: CATEGORY_COLORS[pos.category] }}>
+                <div key={i} className="border-l-4 pl-4 space-y-2" style={{ borderColor }}>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest" style={{ color: CATEGORY_COLORS[pos.category] }}>{pos.label}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest" style={{ color: borderColor }}>{pos.label}</p>
                     <h4 className="font-serif text-lg font-bold text-foreground">
-                      {p.card.name} {p.isReversed && <span className="text-destructive text-sm font-normal">(Reversed)</span>}
+                      {p.card.name}{" "}
+                      {p.isReversed && (
+                        isPotential
+                          ? <span className="text-sm font-normal" style={{ color: "#c9a84c" }}>(Emerging)</span>
+                          : <span className="text-destructive text-sm font-normal">(Reversed)</span>
+                      )}
                     </h4>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {p.card.keywords.map((kw) => (
-                        <span key={kw} className="text-xs px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">{kw}</span>
+                        <span
+                          key={kw}
+                          className="text-xs px-2 py-0.5 rounded-full"
+                          style={isPotential
+                            ? { backgroundColor: "#e8f4f0", color: "#2d7a63" }
+                            : { backgroundColor: "hsl(var(--secondary))", color: "hsl(var(--secondary-foreground))" }
+                          }
+                        >{kw}</span>
                       ))}
                     </div>
+                    {isPotential && p.isReversed && (
+                      <p className="text-xs mt-2 italic" style={{ color: "#8a7040" }}>
+                        This card appeared reversed — the full expression of this archetype is still emerging in you. Read the meaning below as your aspiration and growing edge.
+                      </p>
+                    )}
+                    {isCurrent && (
+                      <p className="text-xs mt-2 italic" style={{ color: "#6a4a8a" }}>
+                        This card reveals your current role in its shadow expression — the pattern most active beneath the surface. The upright potential follows below.
+                      </p>
+                    )}
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {p.isReversed ? p.card.reversed : p.card.upright}
-                  </p>
+                  {isCurrent ? (
+                    <div className="space-y-3">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#8B6BE8" }}>Shadow Expression — Current Pattern</p>
+                        <div className="rounded-lg p-3 border" style={{ borderColor: "#8B6BE8", backgroundColor: "#f5f2fc" }}>
+                          <p className="text-sm leading-relaxed" style={{ color: "#4a3060" }}>{p.card.reversed}</p>
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#4ECDC4" }}>Archetype Potential — Moving Toward</p>
+                        <div className="rounded-lg p-3 border border-emerald-300/50 bg-emerald-50/30 dark:bg-emerald-950/20">
+                          <p className="text-sm text-muted-foreground leading-relaxed">{p.card.upright}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground leading-relaxed">{meaning}</p>
+                  )}
                   <div className="bg-background/40 rounded-lg p-3 border border-border/40">
                     <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-1">Advice</p>
                     <p className="text-xs italic text-muted-foreground">{p.card.advice}</p>

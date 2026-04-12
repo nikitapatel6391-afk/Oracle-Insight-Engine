@@ -177,38 +177,44 @@ function buildFullTransformationReport(reading: FullReading, clientName: string,
   h1 { font-size: 32px; font-weight: 700; color: #1a1a2e; letter-spacing: 1px; margin-bottom: 10px; }
   .subtitle { font-size: 13px; text-transform: uppercase; letter-spacing: 3px; color: #c9a84c; font-family: Georgia, serif; margin-bottom: 24px; }
   .client-meta { font-size: 14px; color: #555; margin-top: 8px; font-style: italic; }
-  h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid #e0d6c2; }
-  h3 { font-size: 17px; font-weight: 700; color: #1a1a2e; margin: 28px 0 10px; }
+  h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid #e0d6c2; page-break-after: avoid; break-after: avoid; }
+  h3 { font-size: 17px; font-weight: 700; color: #1a1a2e; margin: 28px 0 10px; page-break-after: avoid; break-after: avoid; }
   .card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #c9a84c; margin-bottom: 4px; }
   .card-name { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 12px; }
   .card-name .reversed-tag { font-size: 12px; color: #a05c7b; font-style: italic; font-weight: 400; margin-left: 8px; }
   .potential-card-name { font-size: 22px; font-weight: 700; color: #1a6055; margin-bottom: 12px; }
   .potential-card-name .emerging-tag { font-size: 12px; color: #c9a84c; font-style: italic; font-weight: 400; margin-left: 8px; }
-  .card-block { background: #faf8f4; border-left: 4px solid #c9a84c; border-radius: 4px; padding: 20px 24px; margin: 16px 0 24px; }
+  .card-block { background: #faf8f4; border-left: 4px solid #c9a84c; border-radius: 4px; padding: 20px 24px; margin: 16px 0 24px; page-break-inside: avoid; break-inside: avoid; }
   .shadow-block .card-block { border-left-color: #8B6BE8; }
   .archetype-block .card-block { border-left-color: #4ECDC4; }
   .transformation-block .card-block { border-left-color: #F7B731; }
   .potential-block .card-block { border-left-color: #2d9e8e; background: #f0faf8; }
-  p { margin-bottom: 14px; color: #222; }
+  .current-shadow-block { background: #f5f2fc !important; border-left-color: #8B6BE8 !important; }
+  .current-potential-block { background: #f0faf8 !important; border-left-color: #4ECDC4 !important; }
+  .current-role-note { font-style: italic; color: #5a4060; font-size: 14px; margin: 0 0 16px; line-height: 1.7; }
+  .sub-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; margin: 16px 0 6px; display: block; }
+  .shadow-label { color: #8B6BE8; }
+  .potential-label { color: #4ECDC4; }
+  p { margin-bottom: 14px; color: #222; orphans: 3; widows: 3; }
   .section-intro { color: #444; font-style: italic; margin-bottom: 20px; }
-  .lineage-block { margin: 20px 0; padding: 16px 20px; background: #f4f1ec; border-radius: 6px; }
+  .lineage-block { margin: 20px 0; padding: 16px 20px; background: #f4f1ec; border-radius: 6px; page-break-inside: avoid; break-inside: avoid; }
   .lineage-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #8B6BE8; margin-bottom: 6px; }
-  .integration-card { margin: 24px 0; border: 1px solid #e8e4d8; border-radius: 8px; overflow: hidden; }
+  .integration-card { margin: 24px 0; border: 1px solid #e8e4d8; border-radius: 8px; overflow: visible; page-break-inside: avoid; break-inside: avoid; }
   .integration-card-header { padding: 14px 20px 10px; background: #faf8f4; border-bottom: 1px solid #e8e4d8; }
   .integration-position { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #c9a84c; }
   .integration-card-name { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-top: 2px; }
-  .journal-section { padding: 16px 20px; border-bottom: 1px solid #e8e4d8; }
+  .journal-section { padding: 16px 20px; border-bottom: 1px solid #e8e4d8; page-break-inside: avoid; break-inside: avoid; }
   .journal-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #888; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
   .journal-label::after { content: ""; flex: 1; height: 1px; background: #e8e4d8; }
   .journal-text { color: #333; font-style: italic; font-size: 14px; line-height: 1.7; }
-  .homework-section { padding: 16px 20px; background: #f5f9ff; }
+  .homework-section { padding: 16px 20px; background: #f5f9ff; page-break-inside: avoid; break-inside: avoid; }
   .homework-label-inner { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #3a6ea8; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
   .homework-label-inner::after { content: ""; flex: 1; height: 1px; background: #cad9ee; }
   .homework-list { padding-left: 0; list-style: none; }
-  .homework-list li { padding: 8px 0 8px 20px; position: relative; font-size: 14px; color: #2a3a52; line-height: 1.65; border-bottom: 1px solid #e0eaf5; }
+  .homework-list li { padding: 8px 0 8px 20px; position: relative; font-size: 14px; color: #2a3a52; line-height: 1.65; border-bottom: 1px solid #e0eaf5; page-break-inside: avoid; break-inside: avoid; }
   .homework-list li:last-child { border-bottom: none; }
   .homework-list li::before { content: "→"; position: absolute; left: 0; color: #3a6ea8; font-weight: 700; }
-  .synthesis-block { background: #fffbf0; border: 1px solid #e0d098; border-radius: 8px; padding: 24px 28px; margin: 32px 0; }
+  .synthesis-block { background: #fffbf0; border: 1px solid #e0d098; border-radius: 8px; padding: 24px 28px; margin: 32px 0; page-break-inside: avoid; break-inside: avoid; }
   .synthesis-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #c9a84c; margin-bottom: 14px; }
   .footer { text-align: center; margin-top: 60px; padding-top: 24px; border-top: 1px solid #e0d6c2; color: #888; font-size: 12px; font-style: italic; letter-spacing: 0.5px; }
   .divider { text-align: center; color: #c9a84c; font-size: 18px; letter-spacing: 6px; margin: 32px 0; }
@@ -234,10 +240,14 @@ function buildFullTransformationReport(reading: FullReading, clientName: string,
   </p>
 
   ${currentArchetype ? `
-  <div class="archetype-block">
+  <div class="shadow-block">
     <div class="card-label">Your Current Role</div>
     <div class="card-name">${currentArchetype.card.name}${currentArchetype.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
-    <div class="card-block">${narrativeToHTML(currentArchetype.isReversed ? currentArchetype.card.reversed : currentArchetype.card.upright)}</div>
+    <p class="current-role-note">This is the archetype most alive in how you have been moving through the world — and specifically, how it has been operating in its <strong>shadow expression</strong>. This reading begins here because the shadow side of your current role is the entry point into the lineage patterns that follow.</p>
+    <span class="sub-section-label shadow-label">Shadow Expression — How It Is Currently Operating</span>
+    <div class="card-block current-shadow-block">${narrativeToHTML(currentArchetype.card.reversed)}</div>
+    <span class="sub-section-label potential-label">The Archetype's Full Potential — What Is Available to You</span>
+    <div class="card-block current-potential-block">${narrativeToHTML(currentArchetype.card.upright)}</div>
     ${buildCardFullMeaningHTML(currentArchetype.card, currentArchetype.isReversed)}
   </div>` : ""}
 

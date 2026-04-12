@@ -181,7 +181,7 @@ const sharedCardMeaningStyles = `
 `;
 
 const integrationStyles = `
-  .integration-card { margin: 24px 0; border: 1px solid #e8e4d8; border-radius: 8px; overflow: hidden; }
+  .integration-card { margin: 24px 0; border: 1px solid #e8e4d8; border-radius: 8px; overflow: visible; page-break-inside: avoid; break-inside: avoid; }
   .integration-card-header { padding: 14px 20px 10px; background: #faf8f4; border-bottom: 1px solid #e8e4d8; }
   .integration-position { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #c9a84c; }
   .integration-card-name { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-top: 2px; }
@@ -290,6 +290,8 @@ function buildFullTransformationReport(
     margin: 40px 0 14px;
     padding-bottom: 6px;
     border-bottom: 1px solid #e0d6c2;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   h3 {
@@ -297,6 +299,8 @@ function buildFullTransformationReport(
     font-weight: 700;
     color: #1a1a2e;
     margin: 28px 0 10px;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .card-label {
@@ -344,16 +348,26 @@ function buildFullTransformationReport(
     border-radius: 4px;
     padding: 20px 24px;
     margin: 16px 0 24px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .shadow-block .card-block { border-left-color: #8B6BE8; }
   .archetype-block .card-block { border-left-color: #4ECDC4; }
   .transformation-block .card-block { border-left-color: #F7B731; }
   .potential-block .card-block { border-left-color: #2d9e8e; background: #f0faf8; }
+  .current-shadow-block { background: #f5f2fc; border-left-color: #8B6BE8; }
+  .current-potential-block { background: #f0faf8; border-left-color: #4ECDC4; }
+  .current-role-note { font-style: italic; color: #5a4060; font-size: 14px; margin: 0 0 16px; line-height: 1.7; }
+  .sub-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; margin: 16px 0 6px; display: block; }
+  .shadow-label { color: #8B6BE8; }
+  .potential-label { color: #4ECDC4; }
 
   p {
     margin-bottom: 14px;
     color: #222;
+    orphans: 3;
+    widows: 3;
   }
 
   .section-intro {
@@ -367,6 +381,8 @@ function buildFullTransformationReport(
     padding: 16px 20px;
     background: #f4f1ec;
     border-radius: 6px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .lineage-title {
@@ -384,6 +400,8 @@ function buildFullTransformationReport(
     border-radius: 8px;
     padding: 24px 28px;
     margin: 32px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .synthesis-title {
@@ -442,11 +460,17 @@ function buildFullTransformationReport(
 
   <!-- CURRENT ARCHETYPE -->
   ${currentArchetype ? `
-  <div class="archetype-block">
+  <div class="shadow-block">
     <div class="card-label">Your Current Role</div>
     <div class="card-name">${currentArchetype.card.name}${currentArchetype.isReversed ? '<span class="reversed-tag">(reversed)</span>' : ""}</div>
-    <div class="card-block">
-      ${narrativeToHTML(currentArchetype.isReversed ? currentArchetype.card.reversed : currentArchetype.card.upright)}
+    <p class="current-role-note">This is the archetype most alive in how you have been moving through the world — and specifically, how it has been operating in its <strong>shadow expression</strong>. This reading begins here because the shadow side of your current role is the entry point into the lineage patterns that follow.</p>
+    <span class="sub-section-label shadow-label">Shadow Expression — How It Is Currently Operating</span>
+    <div class="card-block current-shadow-block">
+      ${narrativeToHTML(currentArchetype.card.reversed)}
+    </div>
+    <span class="sub-section-label potential-label">The Archetype's Full Potential — What Is Available to You</span>
+    <div class="card-block current-potential-block">
+      ${narrativeToHTML(currentArchetype.card.upright)}
     </div>
     ${buildCardFullMeaningHTML(currentArchetype.card, currentArchetype.isReversed)}
   </div>
