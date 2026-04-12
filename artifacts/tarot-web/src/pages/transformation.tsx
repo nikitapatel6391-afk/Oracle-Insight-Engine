@@ -440,10 +440,8 @@ export default function Transformation() {
               </div>
               <DialogTitle className="text-2xl font-serif font-bold text-primary">
                 {detailCard.placed.card.name}{" "}
-                {detailCard.placed.isReversed && (
-                  detailCard.posLabel === "Archetype"
-                    ? <span className="text-lg font-normal" style={{ color: "#c9a84c" }}>(Emerging)</span>
-                    : <span className="text-lg font-normal text-destructive">(Reversed)</span>
+                {detailCard.placed.isReversed && detailCard.posLabel !== "Archetype" && (
+                  <span className="text-lg font-normal text-destructive">(Reversed)</span>
                 )}
               </DialogTitle>
             </DialogHeader>
@@ -459,11 +457,6 @@ export default function Transformation() {
                   >{kw}</Badge>
                 ))}
               </div>
-              {detailCard.posLabel === "Archetype" && detailCard.placed.isReversed && (
-                <p className="text-xs italic px-1" style={{ color: "#8a7040" }}>
-                  This card appeared reversed — which means the full expression of this archetype is still emerging in you. The meaning below is always your aspiration and growing edge.
-                </p>
-              )}
               {detailCard.posLabel === "Current Archetype" && (
                 <p className="text-xs italic px-1" style={{ color: "#6a4a8a" }}>
                   This card reveals your current role in its shadow expression — the pattern most active beneath the surface. The upright potential follows below as what is available when this shadow becomes conscious.
@@ -592,10 +585,8 @@ export default function Transformation() {
                     <p className="text-xs font-bold uppercase tracking-widest" style={{ color: borderColor }}>{pos.label}</p>
                     <h4 className="font-serif text-lg font-bold text-foreground">
                       {p.card.name}{" "}
-                      {p.isReversed && (
-                        isPotential
-                          ? <span className="text-sm font-normal" style={{ color: "#c9a84c" }}>(Emerging)</span>
-                          : <span className="text-destructive text-sm font-normal">(Reversed)</span>
+                      {!isPotential && p.isReversed && (
+                        <span className="text-destructive text-sm font-normal">(Reversed)</span>
                       )}
                     </h4>
                     <div className="flex flex-wrap gap-1 mt-1">
@@ -610,11 +601,6 @@ export default function Transformation() {
                         >{kw}</span>
                       ))}
                     </div>
-                    {isPotential && p.isReversed && (
-                      <p className="text-xs mt-2 italic" style={{ color: "#8a7040" }}>
-                        This card appeared reversed — the full expression of this archetype is still emerging in you. Read the meaning below as your aspiration and growing edge.
-                      </p>
-                    )}
                     {isCurrent && (
                       <p className="text-xs mt-2 italic" style={{ color: "#6a4a8a" }}>
                         This card reveals your current role in its shadow expression — the pattern most active beneath the surface. The upright potential follows below.

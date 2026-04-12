@@ -187,12 +187,10 @@ function buildCardNarrative(slot: PositionSlot): string {
     ? "This is your Archetype — the expression of who you are becoming as the inherited shadows are brought into conscious awareness. This card always points toward what is possible for you."
     : getCategoryContext(card, position);
 
-  const reversedNote = isPotentialArchetype && isReversed
-    ? "\nThis card appeared reversed — which speaks not to a block, but to an unfolding. The full expression of this archetype is still emerging in you. The meaning below is your aspiration and growing edge."
-    : "";
+  const reversedNote = "";
 
   const lines = [
-    `${intro} we have ${card.name}${(isReversed && !isPotentialArchetype) ? ", appearing reversed" : isPotentialArchetype && isReversed ? ", emerging" : ""}.`,
+    `${intro} we have ${card.name}${(isReversed && !isPotentialArchetype) ? ", appearing reversed" : ""}.`,
     "",
     catContext,
     reversedNote,
@@ -810,18 +808,11 @@ export default function SpreadScreen() {
                         <Text style={styles.cardReadingPosition}>{cr.position}</Text>
                         <View style={styles.cardReadingNameRow}>
                           <Text style={styles.cardReadingName}>{cr.card.name}</Text>
-                          {cr.isReversed && (
-                            isPotential ? (
-                              <View style={[styles.readingReversedBadge, { backgroundColor: "#c9a84c20" }]}>
-                                <Feather name="arrow-up" size={10} color="#c9a84c" />
-                                <Text style={[styles.readingReversedText, { color: "#c9a84c" }]}>Emerging</Text>
-                              </View>
-                            ) : (
-                              <View style={styles.readingReversedBadge}>
-                                <Feather name="arrow-down" size={10} color={Colors.accentPink} />
-                                <Text style={styles.readingReversedText}>Reversed</Text>
-                              </View>
-                            )
+                          {cr.isReversed && !isPotential && (
+                            <View style={styles.readingReversedBadge}>
+                              <Feather name="arrow-down" size={10} color={Colors.accentPink} />
+                              <Text style={styles.readingReversedText}>Reversed</Text>
+                            </View>
                           )}
                         </View>
                         <View style={[styles.cardReadingCatPill, { backgroundColor: pillColor + "20" }]}>

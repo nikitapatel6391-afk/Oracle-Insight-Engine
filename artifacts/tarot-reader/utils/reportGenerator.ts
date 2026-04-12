@@ -52,20 +52,15 @@ function buildCardFullMeaningHTML(card: { name: string; keywords: string[]; upri
   `;
 }
 
-function buildPotentialArchetypeMeaningHTML(card: { name: string; keywords: string[]; upright: string; reversed: string; description: string }, isReversed: boolean): string {
+function buildPotentialArchetypeMeaningHTML(card: { name: string; keywords: string[]; upright: string; reversed: string; description: string }): string {
   return `
     <div class="card-meaning-section">
       <div class="card-keywords">
         <span class="meaning-label">Qualities to Embody</span>
         ${card.keywords.map((k) => `<span class="keyword-pill keyword-positive">${esc(k)}</span>`).join("")}
       </div>
-      ${isReversed ? `
-      <div class="meaning-block emerging-note">
-        <div class="meaning-label">A Note on Reversal</div>
-        <p>This card appeared reversed — which speaks not to a block, but to an unfolding. The full expression of ${esc(card.name)} is still emerging in you. The reversal is an invitation, not a verdict. The qualities below are what you are growing <em>toward</em>.</p>
-      </div>` : ""}
       <div class="meaning-block upright-block highlight-upright">
-        <div class="meaning-label">Your Potential Expression</div>
+        <div class="meaning-label">Your Archetype Expression</div>
         <p>${esc(card.upright)}</p>
       </div>
       <div class="meaning-block description-block">
@@ -553,13 +548,13 @@ function buildFullTransformationReport(
   ${potentialArchetype ? `
   <div class="potential-block">
     <div class="card-label">Your Archetype</div>
-    <div class="${potentialArchetype.isReversed ? "potential-card-name" : "card-name"}">
-      ${potentialArchetype.card.name}${potentialArchetype.isReversed ? '<span class="emerging-tag">(emerging)</span>' : ""}
+    <div class="potential-card-name">
+      ${potentialArchetype.card.name}
     </div>
     <div class="card-block">
       ${narrativeToHTML(potentialArchetype.card.upright)}
     </div>
-    ${buildPotentialArchetypeMeaningHTML(potentialArchetype.card, potentialArchetype.isReversed)}
+    ${buildPotentialArchetypeMeaningHTML(potentialArchetype.card)}
   </div>
   ` : ""}
   ` : ""}
