@@ -85,7 +85,7 @@ function buildHomeworkItems(c: CardReading): string {
 
   let tasks: string[];
 
-  if (position === "Potential Archetype") {
+  if (position === "Your Archetype") {
     tasks = [
       `<strong>Vision writing (15 min):</strong> Write a vivid, present-tense paragraph as if you are already fully living as <em>${name}</em>. What do you say? How do you carry yourself? How do you make decisions? What does your energy feel like to others?`,
       `<strong>One embodiment act:</strong> Choose a single quality of <em>${name}</em> — particularly <em>${k0}</em> — and deliberately express it in one real interaction this week. Afterwards, note in your journal how it felt to move toward this version of yourself.`,
@@ -552,7 +552,7 @@ function buildFullTransformationReport(
 
   ${potentialArchetype ? `
   <div class="potential-block">
-    <div class="card-label">Your Potential Archetype</div>
+    <div class="card-label">Your Archetype</div>
     <div class="${potentialArchetype.isReversed ? "potential-card-name" : "card-name"}">
       ${potentialArchetype.card.name}${potentialArchetype.isReversed ? '<span class="emerging-tag">(emerging)</span>' : ""}
     </div>
@@ -583,7 +583,7 @@ function buildFullTransformationReport(
   <div class="integration-card">
     <div class="integration-card-header">
       <div class="integration-position">${esc(c.position)}</div>
-      <div class="integration-card-name">${esc(c.card.name)}${c.isReversed ? " — Reversed" : ""}</div>
+      <div class="integration-card-name">${esc(c.card.name)}${c.position === "Your Archetype" ? (c.isReversed ? " — Emerging" : "") : (c.isReversed ? " — Reversed" : "")}</div>
     </div>
     <div class="journal-section">
       <span class="journal-label">Journal Prompt</span>
@@ -743,7 +743,7 @@ function buildGenericReport(
   <div class="integration-card">
     <div class="integration-card-header">
       <div class="integration-position">${esc(c.position)}</div>
-      <div class="integration-card-name">${esc(c.card.name)}${c.isReversed ? " — Reversed" : ""}</div>
+      <div class="integration-card-name">${esc(c.card.name)}${c.position === "Your Archetype" ? (c.isReversed ? " — Emerging" : "") : (c.isReversed ? " — Reversed" : "")}</div>
     </div>
     <div class="journal-section">
       <span class="journal-label">Journal Prompt</span>

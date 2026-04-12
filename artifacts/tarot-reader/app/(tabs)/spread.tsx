@@ -93,7 +93,7 @@ const SPREADS = [
       "Father's Shadow from His Mother",
       "Father's Shadow from His Father",
       "Transformation Called For",
-      "Your Potential Archetype",
+      "Your Archetype",
     ],
     positionCategories: [
       "archetype",
@@ -137,7 +137,7 @@ const POSITION_INTROS: Record<string, string> = {
   "Father's Shadow from His Mother": "The shadow your paternal grandmother held — what your father inherited from his mother — and which still moves through the line, is",
   "Father's Shadow from His Father": "The shadow your paternal grandfather held — what your father inherited from his father — and which still moves through the line, is",
   "Transformation Called For": "The transformation this entire lineage has been moving toward — the quality of change that is available to you now — is named by",
-  "Your Potential Archetype": "Who you are capable of becoming when these shadows are met with awareness — your potential archetype — is held by",
+  "Your Archetype": "Who you are becoming when these shadows are met with awareness — your archetype of integration — is held by",
 };
 
 function getPositionIntro(position: string): string {
@@ -161,7 +161,7 @@ function buildCardNarrative(slot: PositionSlot): string {
   const { card, position, isReversed } = slot;
   if (!card) return "";
 
-  const isPotentialArchetype = position === "Your Potential Archetype";
+  const isPotentialArchetype = position === "Your Archetype";
   const isCurrentArchetype = position === "Your Current Archetype";
   const intro = getPositionIntro(position);
 
@@ -184,7 +184,7 @@ function buildCardNarrative(slot: PositionSlot): string {
 
   const meaning = isPotentialArchetype ? card.upright : (isReversed ? card.reversed : card.upright);
   const catContext = isPotentialArchetype
-    ? "This is your Potential Archetype — the expression of who you are becoming as the inherited shadows are brought into conscious awareness. This card always points toward what is possible for you."
+    ? "This is your Archetype — the expression of who you are becoming as the inherited shadows are brought into conscious awareness. This card always points toward what is possible for you."
     : getCategoryContext(card, position);
 
   const reversedNote = isPotentialArchetype && isReversed
@@ -251,7 +251,7 @@ function buildSynthesis(slots: PositionSlot[], spreadName: string): string {
     }
 
     const shadowReversedCount = filled.filter(
-      (s) => s.isReversed && s.position !== "Your Potential Archetype"
+      (s) => s.isReversed && s.position !== "Your Archetype"
     ).length;
     if (shadowReversedCount > 0) {
       parts.push(
@@ -798,10 +798,10 @@ export default function SpreadScreen() {
               {/* Card readings */}
               {reading.cards.map((cr, index) => {
                 const catInfo = categoryInfo[cr.card.category];
-                const isPotential = cr.position === "Your Potential Archetype";
+                const isPotential = cr.position === "Your Archetype";
                 const borderColor = isPotential ? "#2d9e8e" : catInfo.color;
                 const pillColor = isPotential ? "#2d9e8e" : catInfo.color;
-                const pillLabel = isPotential ? "Potential Archetype" : cr.card.category;
+                const pillLabel = isPotential ? "Archetype" : cr.card.category;
                 return (
                   <View key={index} style={[styles.cardReadingBlock, { borderLeftColor: borderColor }]}>
                     {/* Card header */}

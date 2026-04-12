@@ -29,7 +29,7 @@ const POSITIONS: PositionDef[] = [
   { label: "Father's Mother", sublabel: "The shadow his mother carried", category: "shadow", group: "Lineage" },
   { label: "Father's Father", sublabel: "The shadow his father carried", category: "shadow", group: "Lineage" },
   { label: "Transformation", sublabel: "The shift this lineage is calling for", category: "transformation", group: "The Path Forward" },
-  { label: "Potential Archetype", sublabel: "Who you can become through integration", category: "archetype", group: "The Path Forward" },
+  { label: "Archetype", sublabel: "Who you are becoming through this integration work", category: "archetype", group: "The Path Forward" },
 ];
 
 const CARD_POOL: Record<"shadow" | "archetype" | "transformation", TarotCard[]> = {
@@ -55,7 +55,7 @@ function buildSynthesis(positions: PositionDef[], placed: (PlacedCard | null)[])
   const transform = get(7);
   const potential = get(8);
   if (!current || !momShadow || !dadShadow || !transform || !potential) return "";
-  return `This Full Transformation reading reveals the shadow inheritance carried through your family system and the path toward conscious integration.\n\nYou are currently showing up in the world as ${current.card.name} — and specifically, in the shadow expression of this archetype: ${current.card.reversed} This shadow pattern is the entry point into everything that follows. The energy of this archetype has been shaped significantly by what you absorbed from your parents.\n\nFrom your mother came the shadow of ${momShadow.card.name}, while from your father came the energy of ${dadShadow.card.name}. These are the patterns that feel most familiar, most unconscious — the ones that have been with you so long they feel like "just how things are."\n\nDipping deeper into the lineage, we see where these patterns originated and how they were passed down through the generations. Each generation has carried what it could not yet see.\n\nThe transformation being called for is ${transform.card.name}: ${transform.isReversed ? transform.card.reversed : transform.card.upright} This is not a small shift — it is the fundamental reorientation that this entire lineage has been moving toward.\n\nThe card of your Potential Archetype, ${potential.card.name}, offers a glimpse of who you can become when these shadows are met with awareness and compassion rather than judgment. ${potential.card.upright}\n\nThe lineage does not end with what was inherited. It continues through what you choose to become conscious of.`;
+  return `This Full Transformation reading reveals the shadow inheritance carried through your family system and the path toward conscious integration.\n\nYou are currently showing up in the world as ${current.card.name} — and specifically, in the shadow expression of this archetype: ${current.card.reversed} This shadow pattern is the entry point into everything that follows. The energy of this archetype has been shaped significantly by what you absorbed from your parents.\n\nFrom your mother came the shadow of ${momShadow.card.name}, while from your father came the energy of ${dadShadow.card.name}. These are the patterns that feel most familiar, most unconscious — the ones that have been with you so long they feel like "just how things are."\n\nDipping deeper into the lineage, we see where these patterns originated and how they were passed down through the generations. Each generation has carried what it could not yet see.\n\nThe transformation being called for is ${transform.card.name}: ${transform.isReversed ? transform.card.reversed : transform.card.upright} This is not a small shift — it is the fundamental reorientation that this entire lineage has been moving toward.\n\nThe card of your Archetype, ${potential.card.name}, offers a glimpse of who you can become when these shadows are met with awareness and compassion rather than judgment. ${potential.card.upright}\n\nThe lineage does not end with what was inherited. It continues through what you choose to become conscious of.`;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -140,7 +140,7 @@ export default function Transformation() {
       position: pos.label,
       card: placed[i]!.card,
       isReversed: placed[i]!.isReversed,
-      narrative: (pos.label === "Potential Archetype")
+      narrative: (pos.label === "Archetype")
         ? placed[i]!.card.upright
         : (placed[i]!.isReversed ? placed[i]!.card.reversed : placed[i]!.card.upright),
     }));
@@ -421,9 +421,9 @@ export default function Transformation() {
           <DialogContent className="max-w-lg bg-card border-border text-card-foreground max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                {detailCard.posLabel === "Potential Archetype" ? (
+                {detailCard.posLabel === "Archetype" ? (
                   <Badge variant="outline" style={{ color: "#2d9e8e", borderColor: "#2d9e8e" }}>
-                    Potential Archetype
+                    Archetype
                   </Badge>
                 ) : (
                   <Badge
@@ -441,7 +441,7 @@ export default function Transformation() {
               <DialogTitle className="text-2xl font-serif font-bold text-primary">
                 {detailCard.placed.card.name}{" "}
                 {detailCard.placed.isReversed && (
-                  detailCard.posLabel === "Potential Archetype"
+                  detailCard.posLabel === "Archetype"
                     ? <span className="text-lg font-normal" style={{ color: "#c9a84c" }}>(Emerging)</span>
                     : <span className="text-lg font-normal text-destructive">(Reversed)</span>
                 )}
@@ -453,13 +453,13 @@ export default function Transformation() {
                   <Badge
                     key={kw}
                     variant="secondary"
-                    style={detailCard.posLabel === "Potential Archetype"
+                    style={detailCard.posLabel === "Archetype"
                       ? { backgroundColor: "#e8f4f0", color: "#2d7a63" }
                       : {}}
                   >{kw}</Badge>
                 ))}
               </div>
-              {detailCard.posLabel === "Potential Archetype" && detailCard.placed.isReversed && (
+              {detailCard.posLabel === "Archetype" && detailCard.placed.isReversed && (
                 <p className="text-xs italic px-1" style={{ color: "#8a7040" }}>
                   This card appeared reversed — which means the full expression of this archetype is still emerging in you. The meaning below is always your aspiration and growing edge.
                 </p>
@@ -485,12 +485,12 @@ export default function Transformation() {
                   </div>
                 </div>
               ) : (
-                <div className={`p-4 rounded-lg border ${detailCard.posLabel === "Potential Archetype" ? "border-emerald-300/50 bg-emerald-50/30 dark:bg-emerald-950/20" : detailCard.placed.isReversed ? "border-destructive/30 bg-destructive/10" : "border-primary/30 bg-primary/5"}`}>
+                <div className={`p-4 rounded-lg border ${detailCard.posLabel === "Archetype" ? "border-emerald-300/50 bg-emerald-50/30 dark:bg-emerald-950/20" : detailCard.placed.isReversed ? "border-destructive/30 bg-destructive/10" : "border-primary/30 bg-primary/5"}`}>
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                    {detailCard.posLabel === "Potential Archetype" ? "Your Potential Expression" : detailCard.placed.isReversed ? "Reversed Meaning" : "Upright Meaning"}
+                    {detailCard.posLabel === "Archetype" ? "Your Archetype Expression" : detailCard.placed.isReversed ? "Reversed Meaning" : "Upright Meaning"}
                   </p>
                   <p className="text-sm text-foreground/90">
-                    {detailCard.posLabel === "Potential Archetype" ? detailCard.placed.card.upright : detailCard.placed.isReversed ? detailCard.placed.card.reversed : detailCard.placed.card.upright}
+                    {detailCard.posLabel === "Archetype" ? detailCard.placed.card.upright : detailCard.placed.isReversed ? detailCard.placed.card.reversed : detailCard.placed.card.upright}
                   </p>
                 </div>
               )}
@@ -582,7 +582,7 @@ export default function Transformation() {
             {POSITIONS.map((pos, i) => {
               const p = placed[i];
               if (!p) return null;
-              const isPotential = pos.label === "Potential Archetype";
+              const isPotential = pos.label === "Archetype";
               const isCurrent = pos.label === "Current Archetype";
               const borderColor = isPotential ? "#2d9e8e" : isCurrent ? "#8B6BE8" : CATEGORY_COLORS[pos.category];
               const meaning = isPotential ? p.card.upright : (p.isReversed ? p.card.reversed : p.card.upright);
